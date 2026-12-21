@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { supabase } from './supabase';
 import { getOwnedSession, extractInviteCode } from './lib/access';
 import HostAndJoinBar from './components/HostAndJoinBar';
+import ErrorBoundary from './components/ErrorBoundary';
 import PublicHub from './PublicHub';
 import Admin from './Admin';
 
@@ -10,10 +11,25 @@ function readInviteFromUrl() {
   return extractInviteCode(params.get('invite') || '');
 }
 
+function FallbackHub({ session, onShowAll }) {
+  return (
+    <section className="admin-card" style={{ maxWidth: 720, margin: '24px auto' }}>
+      <h2>{session?.name || 'Tournament Hub'}</h2>
+      <p className="muted">
+        Format: {session?.format || 'league'} · Status: {session?.status || 'active'}
+      </p>
+      <button type="button" className="admin-btn-secondary" onClick={onShowAll}>
+        ← Back to tournaments
+      </button>
+    </section>
+  );
+}
+
 export default function App() {
   const [user, setUser] = useState(null);
   const [ownedSession, setOwnedSession] = useState(null);
   const [inviteCode, setInviteCode] = useState(() => readInviteFromUrl());
+  const [unlockedSessionId, setUnlockedSessionId] = useState('');
   const [mode, setMode] = useState('view'); // 'view' | 'studio'
   const [loadingAuth, setLoadingAuth] = useState(true);
 
@@ -84,27 +100,25 @@ export default function App() {
         onAuthChanged={syncAuthAndOwner}
       />
 
-      {loadingAuth ? (
-        <div className="mx-auto max-w-6xl px-4 py-10 text-sm text-zinc-400">
-          Loading workspace...
-        </div>
-      ) : mode === 'studio' && user ? (
-        <Admin
-          user={user}
-          ownedSession={ownedSession}
-          onSessionUpdated={syncAuthAndOwner}
-          onViewTournament={(code) => {
-            if (code) handleJoinInvite(code);
-            setMode('view');
-          }}
-        />
-      ) : (
-        <PublicHub
-          inviteCode={inviteCode}
-          ownedSession={user ? ownedSession : null}
-          onOpenStudio={user ? () => setMode('studio') : null}
-        />
-      )}
+      <ErrorBoundary>
+        {loadingAuth ? (
+          <div className="mx-auto max-w-6xl px-4 py-10 text-sm text-zinc-400">
+            Loading workspace...
+          </div>
+        ) : mode === 'studio' && user ? (
+          <Admin />
+        ) : (
+          <PublicHub
+            Hub={FallbackHub}
+            inviteCode={inviteCode}
+            unlockedSessionId={unlockedSessionId}
+            onUnlockInvite={(sessionId, code) => {
+              setUnlockedSessionId(String(sessionId || ''));
+              if (code) handleJoinInvite(code);
+            }}
+          />
+        )}
+      </ErrorBoundary>
     </div>
   );
 }
