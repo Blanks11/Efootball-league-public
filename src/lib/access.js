@@ -1,16 +1,33 @@
 import { supabase } from '../supabase';
 
+export function extractInviteCode(input = '') {
+  const raw = String(input || '').trim();
+  if (!raw) return '';
+
+  try {
+    const url = new URL(raw);
+    const fromQuery = url.searchParams.get('invite');
+    if (fromQuery) return fromQuery.trim();
+  } catch {
+    // Not a full URL; check query-string-like text or raw code
+  }
+
+  const match = raw.match(/[?&]invite=([^&#]+)/i);
+  if (match && match[1]) {
+    return decodeURIComponent(match[1]).trim();
+  }
+
+  return raw;
+}
+
 export async function verifyViewerAccess(inviteCode, passcode) {
+  const code = extractInviteCode(inviteCode);
   const { data, error } = await supabase.rpc('verify_viewer_access', {
-    p_invite_code: inviteCode.trim(),
+    p_invite_code: code,
     p_passcode: passcode,
   });
   if (error) throw error;
-  const row = Array.isArray(data) ? data[0] : data;
-  return {
-    sessionId: row?.session_id ?? null,
-    allowed: Boolean(row?.allowed),
-  };
+  return Boolean(data);
 }
 
 export async function setSessionViewerPasscode(sessionId, passcode) {
@@ -21,24 +38,54 @@ export async function setSessionViewerPasscode(sessionId, passcode) {
   if (error) throw error;
 }
 
-export async function createHostedSession({ name, format = 'league', legs = 1, isPrivate = true }) {
-  const { data: authData, error: authError } = await supabase.auth.getUser();
-  if (authError || !authData.user) {
-    throw new Error('Sign in as a host first.');
+export async function signUpHost(email, password) {
+  const { data, error } = await supabase.auth.signUp({
+    email: email.trim(),
+    password,
+  });
+  if (error) throw error;
+  return data;
+}
+
+export async function signInHost(email, password) {
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: email.trim(),
+    password,
+  });
+  if (error) throw error;
+  return data;
+}
+
+export async function signOutHost() {
+  const { error } = await supabase.auth.signOut();
+  if (error) throw error;
+}
+
+export async function getOwnedSession(userId) {
+  if (!userId) return null;
+  const { data, error } = await supabase
+    .from('sessions')
+    .select('*')
+    .eq('owner_id', userId)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export async function createOwnedSession(userId, payload) {
+  const existing = await getOwnedSession(userId);
+  if (existing) {
+    throw new Error('You already have a tournament section. Only one section is allowed per host.');
   }
 
   const { data, error } = await supabase
     .from('sessions')
     .insert({
-      owner_id: authData.user.id,
-      name: name.trim(),
-      format,
-      legs,
-      is_private: isPrivate,
+      ...payload,
+      owner_id: userId,
     })
-    .select('id, invite_code, is_private')
+    .select('id, invite_code, is_private, owner_id')
     .single();
-
   if (error) throw error;
   return data;
 }
