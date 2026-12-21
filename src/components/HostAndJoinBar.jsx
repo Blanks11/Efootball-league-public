@@ -38,7 +38,7 @@ export default function HostAndJoinBar({
       if (authTab === 'signup') {
         const res = await signUpHost(email, password);
         if (!res?.session) {
-          setNotice('Account created. Check your email if confirmation is enabled, then sign in.');
+          setNotice(`Verification sent to ${email.trim()}. Confirm your inbox, then sign in below.`);
         } else {
           setShowAuthModal(false);
         }

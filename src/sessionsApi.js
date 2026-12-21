@@ -39,11 +39,17 @@ export async function fetchSessions() {
 export async function createSessionRow({
   name, format, status, replays, koSize, koLegs, groupCount, groupQualifiers, usePots, groupCountAuto, groupQualsAuto, groupSingleTable,
 }) {
+  const { data: authData, error: authErr } = await supabase.auth.getUser()
+  if (authErr || !authData?.user) {
+    throw new Error('You must be signed in to create a tournament session.')
+  }
+
   const isKo = format === 'knockout'
   const isGroups = format === 'groups_teams' || format === 'groups_classic'
   // Group stage meetings are 1x or 2x; league replays are 1x to 3x.
   const maxLegs = isGroups ? 2 : 3
   const row = {
+    owner_id: authData.user.id,
     name,
     format,
     status,
