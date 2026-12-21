@@ -2542,17 +2542,49 @@ class AppErrorBoundary extends React.Component {
   }
 }
 
+function readInviteFromUrl() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const q = (params.get("invite") || "").trim();
+    if (q) return q;
+    const match = window.location.pathname.match(/^\/join\/([^/?#]+)/i);
+    return match ? decodeURIComponent(match[1]).trim() : "";
+  } catch {
+    return "";
+  }
+}
+
 export default function App() {
-  const [isOnline, setIsOnline] = useState(typeof navigator !== "undefined" ? navigator.onLine : true)
+  const [isOnline, setIsOnline] = useState(typeof navigator !== "undefined" ? navigator.onLine : true);
+  const [inviteCode, setInviteCode] = useState(() => {
+    const fromUrl = readInviteFromUrl();
+    if (fromUrl) {
+      try { sessionStorage.setItem("efh_invite_code", fromUrl); } catch {}
+      return fromUrl;
+    }
+    try { return sessionStorage.getItem("efh_invite_code") || ""; } catch { return ""; }
+  });
+  const [unlockedSessionId, setUnlockedSessionId] = useState(() => {
+    try { return sessionStorage.getItem("efh_unlocked_session_id") || ""; } catch { return ""; }
+  });
 
   useEffect(() => {
     return subscribeConnection(({ online }) => {
-      setIsOnline(online)
+      setIsOnline(online);
       if (online) {
-        window.location.reload()
+        window.location.reload();
       }
-    })
-  }, [])
+    });
+  }, []);
+
+  function handleUnlock(sessionId, code) {
+    setUnlockedSessionId(sessionId);
+    setInviteCode(code);
+    try {
+      sessionStorage.setItem("efh_unlocked_session_id", sessionId);
+      sessionStorage.setItem("efh_invite_code", code);
+    } catch {}
+  }
 
   return (
     <AppErrorBoundary>
@@ -2560,61 +2592,7 @@ export default function App() {
         <div style={{ padding: "10px 16px", background: "#fef3c7", color: "#78350f", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <span>Weak or offline signal — waiting for connection.</span>
           <button type="button" onClick={() => window.location.reload()}>Retry</button>
-  
-      {activeLeaderStat && (
-        <div
-          className="leader-modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-label={activeLeaderStat.title}
-          onClick={() => setActiveLeaderStat(null)}
-        >
-          <div className="leader-modal-card" onClick={(e) => e.stopPropagation()}>
-            <div className="leader-modal-head">
-              <div>
-                <div className="leader-modal-eyebrow">{activeLeaderStat.groupTitle}</div>
-                <h3 className="leader-modal-title">{activeLeaderStat.title}</h3>
-                {activeLeaderStat.description && (
-                  <p className="leader-modal-desc">{activeLeaderStat.description}</p>
-                )}
-              </div>
-              <button
-                type="button"
-                className="leader-modal-close"
-                aria-label="Close stat leaderboard"
-                onClick={() => setActiveLeaderStat(null)}
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="leader-modal-list">
-              {(activeLeaderStat.ranking || []).length === 0 ? (
-                <p className="muted">No recorded data for this stat yet.</p>
-              ) : (
-                activeLeaderStat.ranking.map((entry, idx) => (
-                  <div className={`leader-modal-row ${idx === 0 ? "is-top" : ""}`} key={entry.id || entry.name || idx}>
-                    <span className="leader-modal-rank">#{idx + 1}</span>
-                    <span className="leader-modal-crest-wrap">
-                      {entry.crest ? (
-                        <img src={entry.crest} alt="" className="leader-modal-crest" />
-                      ) : (
-                        <span className="crest-fallback">FC</span>
-                      )}
-                    </span>
-                    <div className="leader-modal-player">
-                      <div className="leader-modal-name">{entry.name}</div>
-                      {entry.meta && <div className="leader-modal-meta">{entry.meta}</div>}
-                    </div>
-                    <div className="leader-modal-val">{entry.valueText}</div>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
         </div>
-      )}
-      </div>
       )}
       <BrowserRouter>
         <Routes>
@@ -2631,14 +2609,18 @@ export default function App() {
             path="*"
             element={
               <>
-                
                 <PwaInstallWidget />
-                <PublicHub Hub={VisitorHome} />
+                <PublicHub
+                  Hub={VisitorHome}
+                  inviteCode={inviteCode}
+                  unlockedSessionId={unlockedSessionId}
+                  onUnlockInvite={handleUnlock}
+                />
               </>
             }
           />
         </Routes>
       </BrowserRouter>
     </AppErrorBoundary>
-  )
+  );
 }

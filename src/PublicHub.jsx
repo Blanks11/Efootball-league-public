@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { supabase } from './supabase.js'
 import { fetchSessions } from './sessionsApi.js'
+import InviteGate from './components/InviteGate.jsx'
 import './publicHub.css'
 import { knockoutRounds, tieWinner, ROUND_NAMES } from './koBracket.js'
 
@@ -44,7 +45,7 @@ function Preview({ id }) {
 
 const kind = s => s.format === 'knockout' ? 'Knockout' : s.hasKnockout ? 'League + Knockout' : 'League'
 
-export default function PublicHub({ Hub }) {
+export default function PublicHub({ Hub, inviteCode = '', unlockedSessionId = '', onUnlockInvite = () => {} }) {
   const [params, setParams] = useSearchParams()
   const [sessions, setSessions] = useState(null)
   const [error, setError] = useState('')
@@ -65,9 +66,28 @@ export default function PublicHub({ Hub }) {
 
   const active = (sessions || []).filter(s => s.status === 'active')
   const open = id => { setParams({ s: id }); window.scrollTo(0, 0) }
-  const selected = (sessions || []).find(s => s.id === wanted)
+  const selected = (sessions || []).find(s => String(s.id) === String(wanted))
 
   if (selected) {
+    const isLocked = Boolean(selected.is_private) && String(unlockedSessionId) !== String(selected.id)
+    if (isLocked) {
+      return (
+        <div className="hub-frame">
+          <InviteGate
+            initialInviteCode={selected.invite_code || inviteCode}
+            onUnlock={(sessionId, code) => {
+              onUnlockInvite(sessionId, code)
+              open(sessionId)
+            }}
+          />
+          <div style={{ textAlign: 'center', marginTop: 12 }}>
+            <button type="button" className="link-btn" onClick={() => setParams({})}>
+              ← Back to tournaments
+            </button>
+          </div>
+        </div>
+      )
+    }
     return <div className="hub-frame"><Hub key={selected.id} session={selected} sessions={active} onSelectSession={open} onShowAll={() => setParams({})} /></div>
   }
 
@@ -97,7 +117,7 @@ export default function PublicHub({ Hub }) {
       {active.map(s => (
         <article key={s.id} className="hub-card">
           <h2>{s.name}</h2>
-          <p>{kind(s)}</p>
+          <p>{kind(s)}{s.is_private ? ' · Private' : ''}</p>
           <Preview id={s.id} />
           <button type="button" className="hub-pick-btn" onClick={() => open(s.id)}><strong>Open tournament</strong></button>
         </article>

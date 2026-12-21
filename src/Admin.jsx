@@ -15,6 +15,7 @@ import {
 import { fetchSessions, createSessionRow, updateSessionStatus, deleteSessionRow } from './sessionsApi.js'
 import { planKnockoutChange, applyKnockoutChange, resetWarning, knockoutRounds, tieWinner, goalsFor, ROUND_NAMES, CLEARED } from './koBracket.js'
 import AdminPopup from './AdminPopup.jsx'
+import SessionAccessPanel from './components/SessionAccessPanel.jsx'
 import GroupDraw from './GroupDraw.jsx'
 import GroupFixtures from './GroupFixtures.jsx'
 import CrestFixer, { CrestCheck } from './CrestFixer.jsx'
@@ -2025,6 +2026,10 @@ export default function Admin() {
                 ← Back to Sessions
               </button>
             </div>
+            <SessionAccessPanel
+              session={activeSessionObj}
+              onUpdated={() => reloadSessions(activeSessionObj?.id)}
+            />
           </section>
 
       <section className="admin-card">
