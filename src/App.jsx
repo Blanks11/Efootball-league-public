@@ -121,7 +121,7 @@ export default function App() {
       <ErrorBoundary>
         {loadingAuth ? (
           <div className="mx-auto max-w-6xl px-4 py-10 text-sm text-zinc-400">
-            Loading workspace...
+            <span className="spin" /> Loading workspace…
           </div>
         ) : mode === 'studio' && user ? (
           <Admin />

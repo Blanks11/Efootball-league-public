@@ -1,3 +1,4 @@
+import { APP_NAME } from './brand.js'
 import { crestInitials, markCrestBroken } from './crests.js'
 const load = src => new Promise(done => {
   if (!src) return done(null)
@@ -67,7 +68,7 @@ export async function downloadStatPng({ filename, title, subtitle, columns = [],
   box(0, 204, W, 6, 0, c.accent)
   box(P, 30, 120, 10, 0, c.accent)
   text(title, P, 122, 62, c.headInk, 'left', W - P * 2)
-  text(subtitle || 'eFootball League Hub', P, 168, 26, '#b4bac6', 'left', W - P * 2, BODY, 600)
+  text(subtitle || APP_NAME, P, 168, 26, '#b4bac6', 'left', W - P * 2, BODY, 600)
 
   const cols = columns.length
   const nameAt = columns.findIndex(n => n === 'Player' || n === 'Player / Club')
@@ -142,7 +143,7 @@ export async function downloadStatPng({ filename, title, subtitle, columns = [],
     }
     y += step
   })
-  text('eFootball League Hub', P, H - 42, 24, c.soft, 'left', undefined, BODY, 600)
+  text(APP_NAME, P, H - 42, 24, c.soft, 'left', undefined, BODY, 600)
   if (logo) {
     box(W - P - 130, H - 92, 144, 80, 0, c.head)
     box(W - P - 130, H - 92, 144, 5, 0, c.accent)

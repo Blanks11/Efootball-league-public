@@ -15,16 +15,14 @@ export default function Landing({ loading, error, user, ownedSession, onJoinInvi
 
   return (
     <main className="lp">
-      <img src="/hero-logo.png" alt="" className="lp-logo" />
+      <div className="lp-logo"><img src="/hero-logo.png" alt="" className="lp-mark" /></div>
       <h1>Follow your eFootball tournament</h1>
-
       <form className="lp-card lp-join lp-form" onSubmit={handleSubmit}>
         <label htmlFor="join-code">Got an invite? Paste the link or code.</label>
         <input id="join-code" className="lp-input" value={input} onChange={(e) => setInput(e.target.value)} placeholder="Invite link or code" autoCapitalize="none" autoCorrect="off" />
-        <button type="submit" className="lp-btn lp-primary" disabled={loading}>{loading ? 'Opening…' : 'Open Tournament'}</button>
+        <button type="submit" className="lp-btn lp-primary" disabled={loading} aria-busy={loading || undefined}>{loading ? <><span className="spin" /> Opening…</> : 'Open Tournament'}</button>
         {(inputError || error) && <p className="lp-error" role="alert">{inputError || error}</p>}
       </form>
-
       <section id="host" className="lp-card">
         <h2>Host your own tournament</h2>
         {user ? (
@@ -33,7 +31,6 @@ export default function Landing({ loading, error, user, ownedSession, onJoinInvi
           <AuthPanel onAuthChanged={onAuthChanged} />
         )}
       </section>
-
       <section>
         <h2>How hosting works</h2>
         <ol className="lp-steps">
