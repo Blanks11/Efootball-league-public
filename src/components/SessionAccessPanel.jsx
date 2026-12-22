@@ -76,11 +76,11 @@ export default function SessionAccessPanel({ session, onUpdated }) {
       {inviteCode && (
         <div style={{ marginTop: 8, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
           <code style={{ fontSize: 12, opacity: 0.9 }}>Invite code: {inviteCode}</code>
-          <button type="button" onClick={handleCopyLink}>Copy invite link</button>
+          <button type="button" data-tour="invite" onClick={handleCopyLink}>Copy invite link</button>
         </div>
       )}
 
-      <form onSubmit={handleSavePasscode} style={{ marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+      <form data-tour="passcode" onSubmit={handleSavePasscode} style={{ marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <input
           type="password"
           placeholder="New viewer passcode"
