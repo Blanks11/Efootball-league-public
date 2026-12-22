@@ -153,10 +153,10 @@ html #root .efh-bottom-nav .efh-bn-item.is-active { box-shadow: inset 0 3px 0 va
 }
 
 /* Compact first screen: search, title, matchday card */
-html #root #root#root .efh-search-wrap{margin-top:8px!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important}
-html #root #root#root .efh-search-box{min-height:42px!important;height:42px!important}
-html #root #root#root .ct-hero-block{padding:12px 2px 0!important;margin-bottom:0!important;text-align:left!important}
-html #root #root#root .ct-hero-title{margin:0 0 8px!important;font-size:24px!important;text-align:left!important}
-html #root #root#root .ct-spotlight{padding:12px 14px!important;margin-top:0!important;margin-bottom:10px!important;min-height:0!important}
-html #root #root#root .ct-spotlight-title{margin:0 0 10px!important;font-size:17px!important;line-height:1.3!important}
-html #root #root#root .ct-spotlight .ct-cta-btn{min-height:40px!important;padding:0 14px!important;margin:0!important;font-size:14px!important}
+html #root#root#root .efh-search-wrap{margin-top:8px!important;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important}
+html #root#root#root .efh-search-box{min-height:42px!important;height:42px!important}
+html #root#root#root .ct-hero-block{padding:12px 2px 0!important;margin-bottom:0!important;text-align:left!important}
+html #root#root#root .ct-hero-title{margin:0 0 8px!important;font-size:24px!important;text-align:left!important}
+html #root#root#root .ct-spotlight{padding:12px 14px!important;margin-top:0!important;margin-bottom:10px!important;min-height:0!important}
+html #root#root#root .ct-spotlight-title{margin:0 0 10px!important;font-size:17px!important;line-height:1.3!important}
+html #root#root#root .ct-spotlight .ct-cta-btn{min-height:40px!important;padding:0 14px!important;margin:0!important;font-size:14px!important}
