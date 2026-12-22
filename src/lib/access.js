@@ -27,7 +27,11 @@ export async function verifyViewerAccess(inviteCode, passcode) {
     p_passcode: passcode,
   });
   if (error) throw error;
-  return Boolean(data);
+
+  // verify_viewer_access returns a table (an array of rows), not a bare boolean.
+  // A non-empty array is truthy even when its row says allowed=false.
+  const rows = Array.isArray(data) ? data : (data ? [data] : []);
+  return rows.some((row) => row?.allowed === true);
 }
 
 export async function setSessionViewerPasscode(sessionId, passcode) {
@@ -65,7 +69,7 @@ export async function getOwnedSession(userId) {
   if (!userId) return null;
   const { data, error } = await supabase
     .from('sessions')
-    .select('*')
+    .select('id,owner_id,name,invite_code,is_private,format,status,legs,ko_size,ko_legs,group_count,group_qualifiers,use_pots,group_count_auto,group_single_table,group_quals_auto,sort_order,created_at')
     .eq('owner_id', userId)
     .maybeSingle();
   if (error) throw error;

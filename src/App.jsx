@@ -18,6 +18,7 @@ export default function App() {
   const [ownedSession, setOwnedSession] = useState(null);
   const [inviteCode, setInviteCode] = useState(() => readInviteFromUrl());
   const [unlockedSessionId, setUnlockedSessionId] = useState('');
+  const [viewerPasscode, setViewerPasscode] = useState('');
   const [mode, setMode] = useState('view'); // 'view' | 'studio'
   const [loadingAuth, setLoadingAuth] = useState(true);
   const navigate = useNavigate();
@@ -73,6 +74,7 @@ export default function App() {
   function handleClearInvite() {
     setInviteCode('');
     setUnlockedSessionId('');
+    setViewerPasscode('');
     navigate('/');
   }
 
@@ -104,8 +106,10 @@ export default function App() {
                 Hub={VisitorHome}
                 inviteCode={inviteCode}
                 unlockedSessionId={unlockedSessionId}
-                onUnlockInvite={(sessionId, code) => {
+                viewerPasscode={viewerPasscode}
+                onUnlockInvite={(sessionId, code, passcode) => {
                   setUnlockedSessionId(String(sessionId || ''));
+                  setViewerPasscode(String(passcode || ''));
                   if (code) setInviteCode(extractInviteCode(code));
                 }}
                 onClearInvite={handleClearInvite}
@@ -116,8 +120,10 @@ export default function App() {
                 Hub={VisitorHome}
                 inviteCode={inviteCode}
                 unlockedSessionId={unlockedSessionId}
-                onUnlockInvite={(sessionId, code) => {
+                viewerPasscode={viewerPasscode}
+                onUnlockInvite={(sessionId, code, passcode) => {
                   setUnlockedSessionId(String(sessionId || ''));
+                  setViewerPasscode(String(passcode || ''));
                   if (code) setInviteCode(extractInviteCode(code));
                 }}
                 onClearInvite={handleClearInvite}
