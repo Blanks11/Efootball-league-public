@@ -1,4 +1,4 @@
-export const MAX_SESSIONS = 4 // matches the database trigger sessions_max
+export const MAX_SESSIONS = 1 // matches the database trigger sessions_max
 export const SESSIONS_STORAGE_KEY = "efh_admin_sessions_v1"
 export const ACTIVE_SESSION_STORAGE_KEY = "efh_active_admin_session_v1"
 export const PUBLIC_SESSION_STORAGE_KEY = "efh_public_selected_session_v1"
