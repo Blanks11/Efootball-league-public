@@ -10,13 +10,44 @@
   --efh-soft-radius: 12px;
 }
 
+/* Public tournament header: roomy, balanced, and touch-friendly. */
 html #root #root .ct-topbar {
-  min-height: 58px !important;
+  min-height: 76px !important;
   padding: 12px max(16px, env(safe-area-inset-left)) !important;
+  gap: 14px !important;
+  background: linear-gradient(180deg, var(--p-bar), color-mix(in srgb, var(--p-bar) 88%, var(--p-panel))) !important;
   border-bottom: 1px solid var(--p-rule) !important;
-  box-shadow: 0 8px 28px rgba(0,0,0,.16) !important;
+  box-shadow: 0 8px 24px rgba(0,0,0,.18) !important;
 }
-html #root #root .ct-brand-logo { max-height: 38px !important; width: auto !important; }
+html #root #root .ct-topbar-left { padding-left: 0 !important; }
+html #root #root .ct-brand-logo {
+  height: 50px !important;
+  max-height: 50px !important;
+  max-width: min(48vw, 210px) !important;
+  width: auto !important;
+}
+html #root #root .ct-brand-btn { display: flex !important; align-items: center !important; }
+html #root #root .efh-theme-btn {
+  flex: 0 0 42px !important;
+  width: 42px !important;
+  height: 42px !important;
+  border-radius: 14px !important;
+  border-color: var(--p-rule) !important;
+  background: var(--p-panel) !important;
+  color: var(--p-chalk) !important;
+  transition: background .18s ease, transform .18s ease !important;
+}
+html #root #root .efh-theme-btn:active { transform: scale(.96) !important; }
+html #root #root .ct-session-pill {
+  max-width: min(44vw, 280px) !important;
+  min-height: 40px !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
 html #root #root .efh-theme-btn {
   border-radius: 12px !important;
   border-color: var(--p-rule) !important;
@@ -93,4 +124,30 @@ html #root .efh-bottom-nav .efh-bn-item.is-active { box-shadow: inset 0 3px 0 va
 }
 @media (prefers-reduced-motion: reduce) {
   html #root #root *, html #root #root *::before, html #root #root *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
+
+/* Small-screen header and content spacing */
+@media (max-width: 480px) {
+  html #root #root .ct-topbar {
+    min-height: 68px !important;
+    padding: 10px 12px !important;
+    gap: 8px !important;
+  }
+  html #root #root .ct-brand-logo {
+    height: 42px !important;
+    max-height: 42px !important;
+    max-width: min(42vw, 170px) !important;
+  }
+  html #root #root .efh-theme-btn {
+    flex-basis: 38px !important;
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 12px !important;
+  }
+  html #root #root .ct-session-pill {
+    max-width: 42vw !important;
+    min-height: 36px !important;
+    padding: 6px 10px !important;
+    font-size: 12px !important;
+  }
 }
