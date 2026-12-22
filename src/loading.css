@@ -1,0 +1,3 @@
+.spin{display:inline-block;width:1em;height:1em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-.15em;animation:efh-spin .7s linear infinite;margin-right:.4em}
+@keyframes efh-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:1.8s}}

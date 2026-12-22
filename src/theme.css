@@ -62,3 +62,6 @@ html[data-theme="light"] #root .zone-tag-g.qual-tag{background:#f3e49a!important
 
 /* v13 */
 #root .crest-fallback{background:#06066b;color:#ffd21f;font-size:9px;letter-spacing:.02em;border:1px solid rgba(255,210,31,.55)}
+
+/* The header now owns theme switching; retain the hidden legacy control for compatibility. */
+.theme-toggle{display:none!important}
