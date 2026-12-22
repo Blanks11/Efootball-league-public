@@ -15,6 +15,8 @@ import {
 import { fetchSessions, createSessionRow, updateSessionStatus, deleteSessionRow } from './sessionsApi.js'
 import { planKnockoutChange, applyKnockoutChange, resetWarning, knockoutRounds, tieWinner, goalsFor, ROUND_NAMES, CLEARED } from './koBracket.js'
 import AdminPopup from './AdminPopup.jsx'
+import GuidedTour, { resetTours } from './components/GuidedTour.jsx'
+import { TOURS } from './components/tourSteps.js'
 import SessionAccessPanel from './components/SessionAccessPanel.jsx'
 import GroupDraw from './GroupDraw.jsx'
 import GroupFixtures from './GroupFixtures.jsx'
@@ -182,6 +184,7 @@ export default function Admin() {
   const [loadError, setLoadError] = useState("");
   const [qualList, setQualList] = useState([]);
   const [panel, setPanel] = useState(null);
+  const [tourRun, setTourRun] = useState(0);
   const [showPlayed, setShowPlayed] = useState(false);
   const [fixSearch, setFixSearch] = useState("");
   const [fixMsg, setFixMsg] = useState("");
@@ -1652,7 +1655,7 @@ export default function Admin() {
           >
             Session Management
           </button>
-          <button
+          <button data-tour="tab-announcements"
             type="button"
             className={`admin-tab${area === "announcements" ? " is-active" : ""}`}
             style={{ borderRadius: 8, background: (area === "announcements") ? "#e3e5e8" : "rgba(255,255,255,0.06)", color: (area === "announcements") ? "#181a1e" : "#f9fafb", border: "1px solid rgba(255,255,255,0.16)", padding: "10px 14px", fontWeight: 600 }}
@@ -1968,6 +1971,9 @@ export default function Admin() {
               >
                 ← Back to Sessions
               </button>
+              <button type="button" className="alt admin-btn-secondary" style={{ marginLeft: 8 }} onClick={() => { resetTours(); setTourRun(n => n + 1) }}>
+                Show tutorial
+              </button>
             </div>
             <SessionAccessPanel
               session={activeSessionObj}
@@ -1986,7 +1992,7 @@ export default function Admin() {
             ["ratings", "Ratings", "Upload player ratings"],
             ["wipe", "Wipe", "Clear this session"],
           ].filter(Boolean).map(([key, title, hint]) => (
-            <button key={key} type="button" className={`alt admin-tile ${key === "wipe" ? "is-danger" : ""}`} onClick={() => setPanel(key)}>
+            <button key={key} data-tour={`tile-${key}`} type="button" className={`alt admin-tile ${key === "wipe" ? "is-danger" : ""}`} onClick={() => setPanel(key)}>
               <strong>{title}</strong>
               <span>{hint}</span>
             </button>
@@ -1998,7 +2004,7 @@ export default function Admin() {
         <section className="admin-card">
         <h2>Enter or Fix Results</h2>
         <label className="admin-label">Upload the match screenshot</label>
-        <input key={shotKey} type="file" accept="image/*" disabled={busy} onChange={e => readShot(e.target.files[0])} />
+        <input data-tour="results-shot" key={shotKey} type="file" accept="image/*" disabled={busy} onChange={e => readShot(e.target.files[0])} />
         {msg && <p className="warn">{msg}</p>}
         {read && <p>Screenshot shows {read.left.name} {read.left.score} : {read.right.score} {read.right.name}</p>}
         {read && !read.full_time && <p className="warn">This may not be a full time screen.</p>}
@@ -2017,7 +2023,7 @@ export default function Admin() {
           value={fixSearch} onChange={e => { setFixSearch(e.target.value); setFixtureOpen(true) }} />
         <label className="admin-label">Fixture</label>
         <div className="fx-picker" ref={fixturePickerRef}>
-          <button
+          <button data-tour="results-pick"
             type="button"
             className={`fx-trigger ${fixtureOpen ? 'is-open' : ''}`}
             onClick={() => setFixtureOpen(o => !o)}
@@ -2182,7 +2188,7 @@ export default function Admin() {
             <strong style={{ marginTop: 4 }}>Step 2: Paste players</strong>
           </div>
         )}
-        <textarea
+        <textarea data-tour="players-input"
           className="admin-input"
           rows={4}
           placeholder={"Example:\nTunde - Arsenal\nChinedu - Real Madrid\nAmina - Barcelona"}
@@ -2190,7 +2196,7 @@ export default function Admin() {
           onChange={e => setEntrantRawText(e.target.value)}
         />
         <div className="admin-btn-row" style={{ marginTop: 10 }}>
-          <button type="button" className="admin-btn-primary" disabled={entrantBusy} onClick={handleParseEntrantsWithAi}>
+          <button data-tour="players-parse" type="button" className="admin-btn-primary" disabled={entrantBusy} onClick={handleParseEntrantsWithAi}>
             Parse Entrants
           </button>
           {parsedEntrants.length > 0 && (
@@ -2305,7 +2311,7 @@ export default function Admin() {
       <AdminPopup open={panel === "fixtures"} onClose={() => setPanel(null)}>
         <section className="admin-card">
         <div className="admin-card-head">
-          <h2>Group Stage Fixtures ({activeSessionObj?.name || "Session"})</h2>
+          <h2 data-tour="fixtures-area">Group Stage Fixtures ({activeSessionObj?.name || "Session"})</h2>
           <span className="admin-side-tag">{activeSessionFormat === "groups_teams" ? "TEAMS" : "GROUPS"}</span>
         </div>
         <GroupFixtures
@@ -2323,7 +2329,7 @@ export default function Admin() {
       <AdminPopup open={panel === "fixtures"} onClose={() => setPanel(null)}>
         <section className="admin-card">
         <div className="admin-card-head">
-          <h2>Randomized Matchdays &amp; Replays</h2>
+          <h2 data-tour="fixtures-area">Randomized Matchdays &amp; Replays</h2>
           <span className="admin-side-tag">{replayCount}X</span>
         </div>
         <p className="muted">Choose how many times teams play each other (1, 2, or 3 times) to generate randomized matchdays tailored to that replay count.</p>
@@ -2354,7 +2360,7 @@ export default function Admin() {
       <AdminPopup open={panel === "knockout"} onClose={() => setPanel(null)}>
         <section className="admin-card">
         <div className="admin-card-head">
-          <h2>Knockout Bracket (RO32 / RO16 / KO8 / QF / SF)</h2>
+          <h2 data-tour="knockout-area">Knockout Bracket (RO32 / RO16 / KO8 / QF / SF)</h2>
           <span className="admin-side-tag">KO</span>
         </div>
         <p className="muted">Choose starting round (RO32, RO16, KO 8, Quarter-Finals, or Semi-Finals), create ties, enter scores/pens, and advance winners.</p>
@@ -2459,7 +2465,7 @@ export default function Admin() {
 
       <AdminPopup open={panel === "ratings"} onClose={() => setPanel(null)}>
         <section className="admin-card">
-        <h2>Player Ratings Upload (Home &amp; Away)</h2>
+        <h2 data-tour="ratings-area">Player Ratings Upload (Home &amp; Away)</h2>
         <p className="muted">
           Pick a fixture or choose Home and Away teams from the tournament player list, then upload up to {MAX_RATING_PHOTOS} ratings screenshots per side.
         </p>
@@ -2491,7 +2497,7 @@ export default function Admin() {
       <AdminPopup open={panel === "groups"} onClose={() => setPanel(null)}>
         <section className="admin-card">
         <div className="admin-card-head">
-          <h2>{activeSessionFormat === "groups_teams" ? "Draw Teams" : "Draw Groups"} ({activeSessionObj?.name || "Session"})</h2>
+          <h2 data-tour="groups-area">{activeSessionFormat === "groups_teams" ? "Draw Teams" : "Draw Groups"} ({activeSessionObj?.name || "Session"})</h2>
           <span className="admin-side-tag">{activeSessionFormat === "groups_teams" ? "TEAMS" : "GROUPS"}</span>
         </div>
         <GroupDraw
@@ -2538,6 +2544,16 @@ export default function Admin() {
       </AdminPopup>
 
         </>
+      )}
+
+      {area === "sessions" && openedSessionId && session?.user && (
+        <GuidedTour
+          key={`${panel || "page"}-${tourRun}`}
+          tourKey={panel || "page"}
+          userId={session.user.id}
+          tour={panel ? TOURS[panel] || { title: "", steps: [] } : TOURS.page}
+          scope={panel ? ".efh-pop.is-open" : ""}
+        />
       )}
 
       {area === "announcements" && (
