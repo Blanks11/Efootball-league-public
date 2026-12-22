@@ -186,3 +186,5 @@ END
 $$;
 
 REVOKE ALL ON TABLE public.announcements_global_archive FROM anon, authenticated;
+
+ALTER TABLE public.announcements_global_archive ENABLE ROW LEVEL SECURITY;
