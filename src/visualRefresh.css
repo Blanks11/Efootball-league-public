@@ -208,3 +208,21 @@ html #root#root#root .h2h-select-menu{min-width:220px}
 html #root#root#root .h2h-picker:last-child .h2h-select-menu{left:auto!important;right:0!important}
 html #root#root#root .h2h-sub{display:none!important}
 html[data-theme="dark"] #root .h2h-crest img{background:rgba(255,255,255,.88)!important;border-radius:50%!important;padding:4px!important;box-sizing:border-box!important;object-fit:contain!important}
+
+/* Landing page: rounded shapes, tighter top, side-by-side logo and headline */
+html #root#root#root .lp{padding-top:16px!important;gap:14px!important}
+html #root#root#root .lp-card{border-radius:22px!important}
+html #root#root#root .lp-logo{width:84px!important;height:84px!important;border-radius:50%!important}
+html #root#root#root .lp-mark{width:74px!important;height:74px!important}
+html #root#root#root .lp-input{border-radius:14px!important}
+html #root#root#root :is(.lp-btn,.lp-tabs button){border-radius:999px!important}
+html #root#root#root .lp-tabs{padding:4px;border-radius:999px;background:var(--surface-soft)}
+html #root#root#root .lp-tabs button{border:0!important}
+
+/* My studio: same shape system */
+html #root#root#root .admin-card{border-radius:18px!important;overflow:visible}
+html #root#root#root .admin-card::before{display:none!important}
+html #root#root#root .admin-card-head{border-radius:17px 17px 0 0!important}
+html #root#root#root :is(.admin-input,.admin-text-input,.admin-stat-input,.fx-trigger-main,.fx-menu,.admin-team-col,.admin-status-msg,.admin-inline-warn,.admin-stat-row,.admin-tiles>*){border-radius:12px!important}
+html #root#root#root :is(.admin-btn-primary,.admin-btn-secondary,.admin-btn-danger,.admin-btn-ghost,.admin-side-pill,.admin-side-tag,.fx-badge,.admin-toggle){border-radius:999px!important}
+html #root#root#root .admin-btn-row{gap:8px!important;flex-wrap:wrap}
