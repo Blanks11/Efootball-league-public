@@ -1,23 +1,25 @@
 import { useEffect } from 'react'
 import { supabase } from './supabase.js'
+import { fetchTournamentData } from './lib/access.js'
 
 // Keeps results current: realtime when enabled, plus a check every 20 seconds.
-export default function useLiveResults(sessionId, setPlayers, setMatches, setRatings) {
+export default function useLiveResults(sessionId, inviteCode, passcode, setPlayers, setMatches, setRatings, setGroups) {
   useEffect(() => {
     let live = true
     const same = data => prev => (JSON.stringify(prev) === JSON.stringify(data) ? prev : data)
 
     async function refresh() {
       if (document.hidden) return
-      const [p, m, r] = await Promise.all([
-        supabase.from('players').select('*').eq('session_id', sessionId).order('seat'),
-        supabase.from('matches').select('*').eq('session_id', sessionId).order('matchday').order('id'),
-        supabase.from('player_ratings').select('*').eq('session_id', sessionId),
-      ])
-      if (!live) return
-      if (!p.error) setPlayers(same(p.data || []))
-      if (!m.error) setMatches(same(m.data || []))
-      if (!r.error) setRatings(same(r.data || []))
+      try {
+        const data = await fetchTournamentData(inviteCode, passcode)
+        if (!live) return
+        setPlayers(same(data.players))
+        setMatches(same(data.matches))
+        setRatings(same(data.ratings))
+        setGroups(same(data.groups))
+      } catch {
+        // Keep the last known results if a refresh fails.
+      }
     }
 
     const channel = supabase
@@ -33,5 +35,5 @@ export default function useLiveResults(sessionId, setPlayers, setMatches, setRat
       document.removeEventListener('visibilitychange', refresh)
       supabase.removeChannel(channel)
     }
-  }, [sessionId, setPlayers, setMatches, setRatings])
+  }, [sessionId, inviteCode, passcode, setPlayers, setMatches, setRatings, setGroups])
 }
