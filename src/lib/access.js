@@ -71,6 +71,13 @@ export async function signInHost(email, password) {
   return data;
 }
 
+export async function requestPasswordReset(email) {
+  const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+    redirectTo: `${window.location.origin}/reset-password`,
+  });
+  if (error) throw error;
+}
+
 export async function signOutHost() {
   const { error } = await supabase.auth.signOut();
   if (error) throw error;

@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { Route, Routes, useNavigate } from 'react-router-dom';
+import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { supabase } from './supabase';
 import { getOwnedSession, extractInviteCode } from './lib/access';
 import HostAndJoinBar from './components/HostAndJoinBar';
@@ -7,6 +7,7 @@ import ErrorBoundary from './components/ErrorBoundary';
 import PublicHub from './PublicHub';
 import VisitorHome from './VisitorHome';
 import Admin from './Admin';
+import ResetPassword from './components/ResetPassword';
 
 function readInviteFromUrl() {
   const params = new URLSearchParams(window.location.search);
@@ -22,6 +23,7 @@ export default function App() {
   const [mode, setMode] = useState('view'); // 'view' | 'studio'
   const [loadingAuth, setLoadingAuth] = useState(true);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
 
   const syncAuthAndOwner = useCallback(async () => {
     setLoadingAuth(true);
@@ -77,6 +79,9 @@ export default function App() {
     setViewerPasscode('');
     navigate('/');
   }
+
+  // Kept outside the loading switch below, so sign-in events don't reset the form.
+  if (pathname === '/reset-password') return <ResetPassword />;
 
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100">
