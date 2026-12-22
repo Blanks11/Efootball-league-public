@@ -179,6 +179,7 @@ export default function Admin() {
   const [wipeMsg, setWipeMsg] = useState("")
   const [sessions, setSessions] = useState([]);
   const [sessionsLoaded, setSessionsLoaded] = useState(false);
+  const [loadError, setLoadError] = useState("");
   const [qualList, setQualList] = useState([]);
   const [panel, setPanel] = useState(null);
   const [showPlayed, setShowPlayed] = useState(false);
@@ -249,6 +250,7 @@ export default function Admin() {
       const list = await fetchSessions()
       setSessions(list)
       setSessionsLoaded(true)
+      setLoadError("")
       setActiveSessionId((cur) => {
         const want = preferId || cur
         const next = list.some((s) => s.id === want) ? want : (list[0]?.id || "")
@@ -257,7 +259,7 @@ export default function Admin() {
       })
       return list
     } catch (e) {
-      setSessionMsg("Could not load sessions: " + (e.message || e))
+      setLoadError("Could not load your tournament: " + (e.message || e))
       setSessionsLoaded(true)
       return []
     }
@@ -598,6 +600,7 @@ export default function Admin() {
       await reloadSessions(activeSessionId === sessId ? "" : activeSessionId)
       if (openedSessionId === sessId) setOpenedSessionId(null)
       setSessionMsg("Deleted tournament session.")
+      window.dispatchEvent(new Event("efh-tournament-changed"))
     } catch (e) {
       setSessionMsg(e.message || "Could not delete the session.")
     }
@@ -681,6 +684,9 @@ export default function Admin() {
       setNewTourneyName("");
       setSessionMsg(`Created "${cleanName}" (${formatLabel(fmt)} · ${st}).`);
       setAdminView("manage");
+      setAdminArea("sessions");
+      setOpenedSessionId(created.id);
+      window.dispatchEvent(new Event("efh-tournament-changed"));
     } catch (e) {
       setSessionMsg(e.message || "Could not create the session.");
     }
@@ -1601,6 +1607,10 @@ export default function Admin() {
 
 
 
+  // A host with no tournament only sees setup; after that, only management.
+  const hasTournament = sessions.length > 0;
+  const area = !hasTournament ? "create" : (adminArea === "create" ? "sessions" : adminArea);
+
   if (!session) {
     return (
       <main className="admin-shell">
@@ -1623,26 +1633,18 @@ export default function Admin() {
       <section className="admin-card" style={{ borderRadius: 10 }}>
         <div className="admin-card-head">
           <h2>Admin Workspace</h2>
-          <span className="admin-side-tag" style={{ borderRadius: 6 }}>
-            {activeSessionObj?.name || "SESSION"} · {formatLabel(activeSessionFormat)}
-          </span>
+          {hasTournament && (
+            <span className="admin-side-tag" style={{ borderRadius: 6 }}>
+              {activeSessionObj?.name} · {formatLabel(activeSessionFormat)}
+            </span>
+          )}
         </div>
+        {hasTournament && (
         <div className="admin-tabs" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 8, marginTop: 12 }}>
           <button
             type="button"
-            className={`admin-tab${adminArea === "create" ? " is-active" : ""}`}
-            style={{ borderRadius: 8, background: (adminArea === "create") ? "#e3e5e8" : "rgba(255,255,255,0.06)", color: (adminArea === "create") ? "#181a1e" : "#f9fafb", border: "1px solid rgba(255,255,255,0.16)", padding: "10px 14px", fontWeight: 600 }}
-            onClick={() => {
-              setOpenedSessionId(null);
-              setAdminArea("create");
-            }}
-          >
-            Tournament Creation
-          </button>
-          <button
-            type="button"
-            className={`admin-tab${adminArea === "sessions" ? " is-active" : ""}`}
-            style={{ borderRadius: 8, background: (adminArea === "sessions") ? "#e3e5e8" : "rgba(255,255,255,0.06)", color: (adminArea === "sessions") ? "#181a1e" : "#f9fafb", border: "1px solid rgba(255,255,255,0.16)", padding: "10px 14px", fontWeight: 600 }}
+            className={`admin-tab${area === "sessions" ? " is-active" : ""}`}
+            style={{ borderRadius: 8, background: (area === "sessions") ? "#e3e5e8" : "rgba(255,255,255,0.06)", color: (area === "sessions") ? "#181a1e" : "#f9fafb", border: "1px solid rgba(255,255,255,0.16)", padding: "10px 14px", fontWeight: 600 }}
             onClick={() => {
               setOpenedSessionId(null);
               setAdminArea("sessions");
@@ -1652,8 +1654,8 @@ export default function Admin() {
           </button>
           <button
             type="button"
-            className={`admin-tab${adminArea === "announcements" ? " is-active" : ""}`}
-            style={{ borderRadius: 8, background: (adminArea === "announcements") ? "#e3e5e8" : "rgba(255,255,255,0.06)", color: (adminArea === "announcements") ? "#181a1e" : "#f9fafb", border: "1px solid rgba(255,255,255,0.16)", padding: "10px 14px", fontWeight: 600 }}
+            className={`admin-tab${area === "announcements" ? " is-active" : ""}`}
+            style={{ borderRadius: 8, background: (area === "announcements") ? "#e3e5e8" : "rgba(255,255,255,0.06)", color: (area === "announcements") ? "#181a1e" : "#f9fafb", border: "1px solid rgba(255,255,255,0.16)", padding: "10px 14px", fontWeight: 600 }}
             onClick={() => {
               setOpenedSessionId(null);
               setAdminArea("announcements");
@@ -1662,54 +1664,26 @@ export default function Admin() {
             Announcements
           </button>
         </div>
+        )}
         <button type="button" className="admin-btn-danger" style={{ justifySelf: "end" }} onClick={() => supabase.auth.signOut()}>Log out</button>
       </section>
 
-      {adminArea === "create" && (
+      {!sessionsLoaded && <section className="admin-card"><p className="muted">Loading your tournament...</p></section>}
+      {loadError && (
+        <section className="admin-card">
+          <p className="warn">{loadError}</p>
+          <button type="button" className="admin-btn-secondary" onClick={() => reloadSessions()}>Try again</button>
+        </section>
+      )}
+
+      {sessionsLoaded && !loadError && area === "create" && (
         <>
           <section className="admin-card">
             <div className="admin-card-head">
-              <h2>Sessions Dashboard</h2>
-              <span className="admin-side-tag">{activeSessionObj?.name || "SESSION"}</span>
+              <h2>Welcome 👋</h2>
             </div>
-            <p className="muted">Choose a session to scope match result posting, ratings, and rounds, or create a new tournament with modular features.</p>
-            <div style={{ display: "grid", gap: 8, marginTop: 10 }}>
-              {sessions.map(s => {
-                const isCurr = s.id === activeSessionId;
-                const activeMods = [
-                  s.modules?.entrants ? "Entrants" : null,
-                  s.isGroups ? `${s.groupCount} groups ${s.replays || 1}x` : (s.modules?.league ? `League ${s.replays || 1}x` : null),
-                  s.modules?.knockout ? `KO ${s.koSize || 16}` : null,
-                ].filter(Boolean).join(" · ");
-                return (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => handleSelectSession(s.id)}
-                    className={`admin-btn-row admin-session-row${isCurr ? " is-current" : ""}`}
-                    style={{
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      padding: "10px 12px",
-                      borderRadius: 10,
-                      border: isCurr ? "1px solid #e3e5e8" : "1px solid var(--a-rule, rgba(255,255,255,0.14))",
-                      background: isCurr ? "rgba(227, 229, 232,0.12)" : "rgba(255,255,255,0.03)",
-                      textAlign: "left",
-                      width: "100%",
-                    }}
-                  >
-                    <div>
-                      <div style={{ fontWeight: 700 }}>{s.name}</div>
-                      <div className="muted" style={{ fontSize: 12 }}>{activeMods || "Standard Session"}</div>
-                    </div>
-                    <span className="admin-side-tag">{isCurr ? "ACTIVE" : "OPEN"}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div style={{ marginTop: 16, paddingTop: 14, borderTop: "1px solid rgba(255,255,255,0.1)" }}>
-              <h3 style={{ margin: "0 0 8px", fontSize: 15 }}>Create New Tournament Session</h3>
+            <p className="muted">Let's set up your tournament. Each host account gets one, so pick a name and style below. You can add players next.</p>
+            <div style={{ marginTop: 12 }}>
               <input
                 type="text"
                 className="admin-input"
@@ -1855,16 +1829,8 @@ export default function Admin() {
               )}
               <div className="admin-btn-row" style={{ marginTop: 12 }}>
                 <button type="button" className="admin-btn-primary" onClick={handleCreateTournamentSession}>
-                  Create Tournament Session
+                  Create My Tournament
                 </button>
-                <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
-                  <button type="button" className="admin-btn-secondary" onClick={() => exportSessionSnapshot("json")}>
-                    Export Snapshot (JSON)
-                  </button>
-                  <button type="button" className="admin-btn-secondary" onClick={() => exportSessionSnapshot("csv")}>
-                    Export Matches (CSV)
-                  </button>
-                </div>
               </div>
               {sessionMsg && <p className="warn" style={{ marginTop: 10 }}>{sessionMsg}</p>}
             </div>
@@ -1872,15 +1838,12 @@ export default function Admin() {
         </>
       )}
 
-      {adminArea === "sessions" && !openedSessionId && (
+      {area === "sessions" && !openedSessionId && (
         <section className="admin-card" style={{ borderRadius: 10 }}>
           <div className="admin-card-head">
-            <h2>Active Tournament Sessions</h2>
-            <span className="admin-side-tag" style={{ borderRadius: 6 }}>
-              {(sessions || []).slice(0, MAX_SESSIONS).length}/{MAX_SESSIONS}
-            </span>
+            <h2>Your Tournament</h2>
           </div>
-          <p className="muted">Select a session box below to open its dedicated management page.</p>
+          <p className="muted">Tap your tournament to manage it.</p>
           <div style={{ display: "grid", gap: 10, marginTop: 12 }}>
             {(sessions || []).slice(0, MAX_SESSIONS).map((s) => {
               const sFmt = normalizeFormat(s.format);
@@ -1953,12 +1916,30 @@ export default function Admin() {
                 );
             })}
           </div>
+                <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
+                  <button type="button" className="admin-btn-secondary" onClick={() => exportSessionSnapshot("json")}>
+                    Export Snapshot (JSON)
+                  </button>
+                  <button type="button" className="admin-btn-secondary" onClick={() => exportSessionSnapshot("csv")}>
+                    Export Matches (CSV)
+                  </button>
+                </div>
           {sessionMsg && <p className="warn" style={{ marginTop: 10 }}>{sessionMsg}</p>}
         </section>
       )}
 
-      {adminArea === "sessions" && openedSessionId && (
+      {area === "sessions" && openedSessionId && (
         <>
+          {players.length === 0 && (
+            <section className="admin-card">
+              <h2>Next steps</h2>
+              <ol className="muted" style={{ paddingLeft: 20, lineHeight: 1.7 }}>
+                <li>Add your players.</li>
+                <li>Set a viewer passcode. New tournaments are private, so visitors can't get in without one.</li>
+                <li>Share your invite link.</li>
+              </ol>
+            </section>
+          )}
           <section className="admin-card" style={{ borderRadius: 10 }}>
             <div className="admin-card-head">
               <h2>{activeSessionObj?.name || "Session Workspace"}</h2>
@@ -2559,7 +2540,7 @@ export default function Admin() {
         </>
       )}
 
-      {adminArea === "announcements" && (
+      {area === "announcements" && (
         <section className="admin-card" style={{ borderRadius: 10 }}>
           <div className="admin-card-head">
             <h2>Session Announcement</h2>

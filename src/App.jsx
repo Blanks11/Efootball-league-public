@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { supabase } from './supabase';
 import { getOwnedSession, extractInviteCode } from './lib/access';
@@ -25,8 +25,9 @@ export default function App() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
+  const onboarded = useRef(false);
+
   const syncAuthAndOwner = useCallback(async () => {
-    setLoadingAuth(true);
     try {
       const { data } = await supabase.auth.getUser();
       const currentUser = data?.user || null;
@@ -35,9 +36,15 @@ export default function App() {
       if (currentUser) {
         const session = await getOwnedSession(currentUser.id);
         setOwnedSession(session);
+        // Take a new host straight to setup, unless they came to watch a tournament.
+        if (!session && !onboarded.current && window.location.pathname === '/' && !readInviteFromUrl()) {
+          setMode('studio');
+        }
+        onboarded.current = true;
       } else {
         setOwnedSession(null);
         setMode('view');
+        onboarded.current = false;
       }
     } catch {
       setOwnedSession(null);
@@ -57,10 +64,12 @@ export default function App() {
       setInviteCode(readInviteFromUrl());
     };
     window.addEventListener('popstate', onPopState);
+    window.addEventListener('efh-tournament-changed', syncAuthAndOwner);
 
     return () => {
       listener?.subscription?.unsubscribe();
       window.removeEventListener('popstate', onPopState);
+      window.removeEventListener('efh-tournament-changed', syncAuthAndOwner);
     };
   }, [syncAuthAndOwner]);
 
