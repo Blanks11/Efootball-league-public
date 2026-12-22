@@ -1,0 +1,21 @@
+eFootball Hub - Session Announcements Patch
+
+What this patch changes
+- Removes the Global Announcements option and the unused legacy homepage announcement component from Admin.jsx.
+- Gives each announcement one session_id. The owner page uses only the currently selected owned session.
+- Filters the owner session list by the signed-in user and avoids selecting viewer_pass_hash.
+- Changes visitor announcement loading to a server-side RPC keyed by the current session invite code.
+- For private sessions, the RPC checks the passcode entered at the invite gate. The passcode is held only in app memory.
+- Archives old sessionless/global announcement rows, then removes them from the live announcements table.
+- Adds owner-only RLS write/read policies for the announcements table.
+
+Important
+1. Run database/session-announcements-migration.sql in the Supabase SQL Editor first.
+2. Then extract this ZIP into the root of ~/efootball-hub, allowing it to replace the listed src files.
+3. Run npm run build.
+4. Test as two different host accounts: each host should only see/manage their own announcement. Test a public visitor and a private visitor with both correct and incorrect passcodes.
+
+The SQL migration creates get_session_announcement(text,text). Do not deploy the frontend patch without running that migration.
+The migration archives old unscoped announcements in public.announcements_global_archive with privileges revoked from anon/authenticated; it does not show those archived rows in the app.
+
+This is a focused announcements patch. It does not complete the separate broader audit of visitor access to players, matches, ratings, or session metadata.

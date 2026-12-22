@@ -28,10 +28,23 @@ export function rowToSession(r) {
   }
 }
 
+const SAFE_SESSION_COLUMNS = [
+  'id', 'name', 'invite_code', 'is_private', 'format', 'status',
+  'legs', 'ko_size', 'ko_legs', 'group_count', 'group_qualifiers',
+  'use_pots', 'group_count_auto', 'group_single_table',
+  'group_quals_auto', 'sort_order', 'created_at',
+].join(',')
+
 export async function fetchSessions() {
+  const { data: authData, error: authError } = await supabase.auth.getUser()
+  if (authError) throw authError
+  const userId = authData?.user?.id
+  if (!userId) return []
+
   const { data, error } = await supabase
     .from('sessions')
-    .select('*')
+    .select(SAFE_SESSION_COLUMNS)
+    .eq('owner_id', userId)
     .order('sort_order', { ascending: true })
     .order('created_at', { ascending: false })
   if (error) throw error
@@ -71,7 +84,7 @@ export async function createSessionRow({
   const { data, error } = await supabase
     .from('sessions')
     .insert(row)
-    .select()
+    .select(SAFE_SESSION_COLUMNS)
     .single()
   if (error) throw error
   return rowToSession(data)

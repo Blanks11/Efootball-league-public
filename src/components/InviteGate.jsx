@@ -17,11 +17,12 @@ export default function InviteGate({ initialInviteCode = '', sessionId = '', onU
 
     setLoading(true);
     try {
-      const allowed = await verifyViewerAccess(inviteCode, passcode);
+      const cleanPasscode = passcode.trim();
+      const allowed = await verifyViewerAccess(inviteCode, cleanPasscode);
       if (!allowed) {
         setError('Incorrect passcode.');
       } else {
-        onUnlock(sessionId, inviteCode.trim());
+        onUnlock(sessionId, inviteCode.trim(), cleanPasscode);
       }
     } catch (err) {
       setError(err?.message || 'Could not verify access.');

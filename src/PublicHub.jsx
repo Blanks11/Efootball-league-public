@@ -5,7 +5,7 @@ import { rowToSession } from './sessionsApi.js'
 import InviteGate from './components/InviteGate.jsx'
 import './publicHub.css'
 
-export default function PublicHub({ Hub, inviteCode = '', unlockedSessionId = '', onUnlockInvite = () => {}, onClearInvite = () => {} }) {
+export default function PublicHub({ Hub, inviteCode = '', unlockedSessionId = '', viewerPasscode = '', onUnlockInvite = () => {}, onClearInvite = () => {} }) {
   const [params] = useSearchParams()
   const { sessionId: routeSessionId } = useParams()
   const navigate = useNavigate()
@@ -60,7 +60,7 @@ export default function PublicHub({ Hub, inviteCode = '', unlockedSessionId = ''
             key={session.id}
             sessionId={session.id}
             initialInviteCode={session.invite_code || inviteCode}
-            onUnlock={(id, code) => onUnlockInvite(id, code)}
+            onUnlock={(id, code, passcode) => onUnlockInvite(id, code, passcode)}
           />
           <div style={{ textAlign: 'center', marginTop: 12 }}>
             <button type="button" className="link-btn" onClick={onClearInvite}>
@@ -76,6 +76,7 @@ export default function PublicHub({ Hub, inviteCode = '', unlockedSessionId = ''
           key={session.id}
           session={session}
           sessions={[session]}
+          viewerPasscode={viewerPasscode}
           onSelectSession={() => {}}
           onShowAll={onClearInvite}
         />

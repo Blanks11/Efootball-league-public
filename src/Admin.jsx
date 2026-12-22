@@ -204,8 +204,6 @@ export default function Admin() {
   const [adminView, setAdminView] = useState("dashboard");
   const [adminArea, setAdminArea] = useState("sessions"); // "create" | "sessions" | "announcements"
   const [openedSessionId, setOpenedSessionId] = useState(null); // null = session boxes list, string = opened session page
-  const [annScope, setAnnScope] = useState("global"); // "global" | "session"
-  const [annTargetSessionId, setAnnTargetSessionId] = useState(() => activeSessionId || "");
   const activeSessionObj = (sessions || []).find((s) => s.id === activeSessionId) || (sessions || [])[0] || null;
   const activeSessionFormat = activeSessionObj ? normalizeFormat(activeSessionObj.format) : "league"; // "dashboard" | "create" | "manage"
   const activeSessionHasKo = !!(activeSessionObj && (activeSessionObj.hasKnockout || activeSessionFormat === "knockout"));
@@ -346,10 +344,11 @@ export default function Admin() {
   }
 
   function annQuery() {
-    const q = supabase.from("announcements").select("*")
-    return annScope === "session"
-      ? q.eq("scope", "session").eq("session_id", String(annTargetSessionId || ""))
-      : q.eq("id", 1)
+    const sessionId = activeSessionObj?.id
+    return supabase
+      .from("announcements")
+      .select("id,message,active,expires_at,updated_at,session_id")
+      .eq("session_id", String(sessionId || ""))
   }
 
   async function syncAnnouncementFromDb() {
@@ -357,21 +356,23 @@ export default function Admin() {
       setActiveAnn(null)
       setAnnMessage("")
       setAnnStatus("")
-      if (annScope === "session" && !annTargetSessionId) return
+      if (!activeSessionObj?.id) return
+
       const { data, error } = await annQuery().maybeSingle()
-      if (error) return
-      const exp = data && data.expires_at ? Number(data.expires_at) : null
+      if (error) throw error
+      const exp = data?.expires_at ? Number(data.expires_at) : null
       if (!data || !data.active || !String(data.message || "").trim() || (exp && Date.now() >= exp)) return
+
       setActiveAnn({ active: true, message: String(data.message), expiresAt: exp })
       setAnnMessage(String(data.message))
-    } catch {
-      // table unavailable, leave the form empty
+    } catch (e) {
+      setAnnStatus(`Could not load this session's announcement: ${e?.message || e}`)
     }
   }
 
   useEffect(() => {
     syncAnnouncementFromDb()
-  }, [annScope, annTargetSessionId])
+  }, [activeSessionObj?.id])
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
@@ -382,61 +383,66 @@ export default function Admin() {
   async function publishAnnouncement(e) {
     e.preventDefault()
     const text = annMessage.trim()
+    const sessionId = activeSessionObj?.id
+
+    if (!sessionId) {
+      setAnnStatus("Create or select your tournament session first.")
+      return
+    }
     if (!text) {
       setAnnStatus("Enter an announcement message first.")
       return
     }
-    if (annScope === "session" && !annTargetSessionId) {
-      setAnnStatus("Select a session first.")
-      return
-    }
+
     const hrs = Math.max(0.25, Number(annHours) || 24)
     const expiresAt = Date.now() + hrs * 3600 * 1000
     const row = {
+      session_id: sessionId,
       message: text,
       active: true,
       expires_at: expiresAt,
       updated_at: new Date().toISOString(),
     }
-    const { error } =
-      annScope === "session"
-        ? await supabase
-            .from("announcements")
-            .upsert({ ...row, scope: "session", session_id: String(annTargetSessionId) }, { onConflict: "session_id" })
-        : await supabase
-            .from("announcements")
-            .upsert({ ...row, id: 1, scope: "global", session_id: null }, { onConflict: "id" })
+
+    const { error } = await supabase
+      .from("announcements")
+      .upsert(row, { onConflict: "session_id" })
 
     if (error) {
       setAnnStatus(`Publish failed: ${error.message}`)
       return
     }
+
     setActiveAnn({ active: true, message: text, expiresAt })
-    setAnnStatus(
-      annScope === "session"
-        ? `Published inside this session for ${hrs}h.`
-        : `Published on the homepage for ${hrs}h.`
-    )
+    setAnnStatus(`Published for visitors of this tournament for ${hrs}h.`)
   }
 
   async function takeDownAnnouncement() {
-    const off = { message: "", active: false, expires_at: null, updated_at: new Date().toISOString() }
-    const { error } =
-      annScope === "session"
-        ? await supabase
-            .from("announcements")
-            .upsert({ ...off, scope: "session", session_id: String(annTargetSessionId) }, { onConflict: "session_id" })
-        : await supabase
-            .from("announcements")
-            .upsert({ ...off, id: 1, scope: "global", session_id: null }, { onConflict: "id" })
+    const sessionId = activeSessionObj?.id
+    if (!sessionId) {
+      setAnnStatus("Create or select your tournament session first.")
+      return
+    }
+
+    const off = {
+      session_id: sessionId,
+      message: "",
+      active: false,
+      expires_at: null,
+      updated_at: new Date().toISOString(),
+    }
+    const { error } = await supabase
+      .from("announcements")
+      .upsert(off, { onConflict: "session_id" })
 
     if (error) {
       setAnnStatus(`Take down failed: ${error.message}`)
       return
     }
+
     setActiveAnn(null)
     setAnnMessage("")
-    setAnnStatus("Announcement taken down.")
+    setAnnStatus("This session's announcement has been taken down.")
   }
 
   async function load(targetSessionId = activeSessionId) {
@@ -1593,49 +1599,6 @@ export default function Admin() {
     )
   }
 
-  const announcementSection = (
-    <section className="admin-card">
-      <div className="admin-card-head">
-        <h2>Important League Announcement</h2>
-        {activeAnn && <span className="admin-pill-active">Active</span>}
-      </div>
-      <p className="muted">
-        Publish a time-scheduled league notice just below the hero banner, or take it down immediately when done.
-      </p>
-      <form onSubmit={publishAnnouncement} className="admin-ann-form">
-        <label className="admin-label">Announcement Message</label>
-        <textarea
-          rows={3}
-          className="admin-textarea"
-          placeholder="Write an important message for players..."
-          value={annMessage}
-          onChange={(e) => setAnnMessage(e.target.value)}
-        />
-        <div className="admin-ann-controls">
-          <label className="admin-inline-label">
-            Duration (hours)
-            <input
-              type="number"
-              step="0.5"
-              min="0.5"
-              className="admin-num-input"
-              value={annHours}
-              onChange={(e) => setAnnHours(e.target.value)}
-            />
-          </label>
-          <div className="admin-btn-row">
-            <button type="submit" className="admin-btn-primary">Publish Announcement</button>
-            {activeAnn && (
-              <button type="button" className="admin-btn-danger" onClick={takeDownAnnouncement}>
-                Take Down Now
-              </button>
-            )}
-          </div>
-        </div>
-        {annStatus && <p className="admin-status-msg">{annStatus}</p>}
-      </form>
-    </section>
-  )
 
 
   if (!session) {
@@ -1951,7 +1914,6 @@ export default function Admin() {
                       className="admin-session-open"
                       onClick={() => {
                         handleSelectSession(s.id);
-                        setAnnTargetSessionId(s.id);
                         setOpenedSessionId(s.id);
                       }}
                       style={{
@@ -2598,72 +2560,27 @@ export default function Admin() {
       )}
 
       {adminArea === "announcements" && (
-        <>
-          <section className="admin-card" style={{ borderRadius: 10 }}>
-            <div className="admin-card-head">
-              <h2>Announcement Scope</h2>
-              <span className="admin-side-tag" style={{ borderRadius: 6 }}>
-                {annScope === "global" ? "GLOBAL HUB" : "SESSION"}
-              </span>
-            </div>
-            <p className="muted">
-              Global announcements appear on the public tournament-selection homepage. Session announcements only appear inside their selected session.
-            </p>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 10 }}>
-              <button
-                type="button"
-                style={{ borderRadius: 8, background: (annScope === "global") ? "#e3e5e8" : "rgba(255,255,255,0.06)", color: (annScope === "global") ? "#181a1e" : "#f9fafb", border: "1px solid rgba(255,255,255,0.16)", padding: "10px 14px", fontWeight: 600 }}
-                onClick={() => setAnnScope("global")}
-              >
-                Global Announcements
-              </button>
-              <button
-                type="button"
-                style={{ borderRadius: 8, background: (annScope === "session") ? "#e3e5e8" : "rgba(255,255,255,0.06)", color: (annScope === "session") ? "#181a1e" : "#f9fafb", border: "1px solid rgba(255,255,255,0.16)", padding: "10px 14px", fontWeight: 600 }}
-                onClick={() => setAnnScope("session")}
-              >
-                Session Announcements
-              </button>
-            </div>
-            {annScope === "session" && (
-              <div style={{ marginTop: 12 }}>
-                <label className="admin-label">Select Session</label>
-                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                  {(sessions || []).slice(0, MAX_SESSIONS).map((s) => (
-                    <button
-                      key={s.id}
-                      type="button"
-                      style={{ borderRadius: 8, background: (annTargetSessionId === s.id) ? "#e3e5e8" : "rgba(255,255,255,0.06)", color: (annTargetSessionId === s.id) ? "#181a1e" : "#f9fafb", border: "1px solid rgba(255,255,255,0.16)", padding: "10px 14px", fontWeight: 600 }}
-                      onClick={() => setAnnTargetSessionId(s.id)}
-                    >
-                      {s.name}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-          </section>
+        <section className="admin-card" style={{ borderRadius: 10 }}>
+          <div className="admin-card-head">
+            <h2>Session Announcement</h2>
+            <span className="admin-side-tag" style={{ borderRadius: 6 }}>
+              {activeSessionObj?.name || "NO SESSION"}
+            </span>
+          </div>
+          <p className="muted">
+            This notice is shown only inside the tournament session displayed above. It cannot be published to the global hub or another host's session.
+          </p>
 
-          <section className="admin-card" style={{ borderRadius: 10 }}>
-            <div className="admin-card-head">
-              <h2>
-                {annScope === "global"
-                  ? "Global Homepage Announcement"
-                  : `Session Announcement (${(sessions || []).find((s) => s.id === annTargetSessionId)?.name || "Session"})`}
-              </h2>
-              {activeAnn && <span className="admin-pill-active" style={{ borderRadius: 6 }}>Active</span>}
-            </div>
+          {!activeSessionObj ? (
+            <p className="admin-status-msg">Create a tournament session before publishing an announcement.</p>
+          ) : (
             <form onSubmit={publishAnnouncement} className="admin-ann-form">
               <label className="admin-label">Announcement Message</label>
               <textarea
                 rows={3}
                 className="admin-textarea"
                 style={{ borderRadius: 8 }}
-                placeholder={
-                  annScope === "global"
-                    ? "Write a global notice for the public tournament-selection homepage..."
-                    : "Write a session-specific notice..."
-                }
+                placeholder="Write a notice for visitors of this tournament..."
                 value={annMessage}
                 onChange={(e) => setAnnMessage(e.target.value)}
               />
@@ -2681,7 +2598,9 @@ export default function Admin() {
                   />
                 </label>
                 <div className="admin-btn-row">
-                  <button type="submit" className="admin-btn-primary" style={{ borderRadius: 8 }}>Publish Announcement</button>
+                  <button type="submit" className="admin-btn-primary" style={{ borderRadius: 8 }}>
+                    Publish Announcement
+                  </button>
                   {activeAnn && (
                     <button type="button" className="admin-btn-danger" style={{ borderRadius: 8 }} onClick={takeDownAnnouncement}>
                       Take Down Now
@@ -2689,10 +2608,11 @@ export default function Admin() {
                   )}
                 </div>
               </div>
+              {activeAnn && <p className="admin-pill-active" style={{ marginTop: 8, display: "inline-flex" }}>Active in this session</p>}
               {annStatus && <p className="admin-status-msg">{annStatus}</p>}
             </form>
-          </section>
-        </>
+          )}
+        </section>
       )}
 
     </main>

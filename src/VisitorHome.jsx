@@ -10,15 +10,13 @@ import H2HComparator from './H2HComparator.jsx'
 import { normalizeFormat, normalizeStatus, formatLabel, isGroupFormat } from './sessionStore.js'
 import GroupsView from './GroupsView.jsx'
 
-// Inside a session page only that session's own notice shows.
-// Global notices belong to the homepage.
+// A session page may only render a notice belonging to that same session.
 function sessionNotices(rows, sessionId) {
   const now = Date.now();
   return (rows || []).filter(
     (r) =>
       r &&
       r.active &&
-      r.scope === "session" &&
       sessionId &&
       String(r.session_id) === String(sessionId) &&
       String(r.message || "").trim() &&
@@ -261,7 +259,7 @@ function ShowcaseCrest({ src, fallbackCode }) {
   return <span className="crest-fallback">{fallbackCode || "FC"}</span>
 }
 
-export default function VisitorHome({ session, sessions, onSelectSession, onShowAll }) {
+export default function VisitorHome({ session, sessions, viewerPasscode = "", onSelectSession, onShowAll }) {
   const [tickerDrag, setTickerDrag] = React.useState({ active: false, x: 0, startX: 0 });
   const [logoDrag, setLogoDrag] = React.useState({ active: false, x: 0, startX: 0 });
   const [fixturesDrag, setFixturesDrag] = React.useState({ active: false, x: 0, startX: 0 });
@@ -397,14 +395,18 @@ export default function VisitorHome({ session, sessions, onSelectSession, onShow
     let alive = true;
     const fetchAnnouncements = async () => {
       try {
-        const { data, error } = await supabase
-          .from("announcements")
-          .select("*")
-          .eq("active", true);
+        if (!session?.invite_code) {
+          if (alive) setAnnRows([]);
+          return;
+        }
+        const { data, error } = await supabase.rpc("get_session_announcement", {
+          p_invite_code: session.invite_code,
+          p_passcode: viewerPasscode || "",
+        });
         if (error || !alive) return;
         setAnnRows(data || []);
       } catch {
-        // keep the last known rows
+        // Keep the last known rows if the request temporarily fails.
       }
     };
     fetchAnnouncements();
@@ -413,7 +415,7 @@ export default function VisitorHome({ session, sessions, onSelectSession, onShow
       alive = false;
       window.clearInterval(timer);
     };
-  }, []);
+  }, [session?.id, session?.invite_code, viewerPasscode]);
 
   useEffect(() => {
     let active = true
