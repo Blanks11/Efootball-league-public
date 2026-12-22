@@ -1438,11 +1438,6 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
                   <h1 className="ct-hero-title">
                     {activePublicSession?.name || APP_NAME}
                   </h1>
-                  <p className="ct-hero-sub">
-                    {isKnockoutFormat
-                      ? "Knockout bracket, live results, and player performance stats."
-                      : "Live table, matchday fixtures, and team-scoped player ratings."}
-                  </p>
                 </div>
 
                 {visibleAnns.length > 0 ? (
