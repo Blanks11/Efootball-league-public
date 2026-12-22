@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { extractInviteCode, signInHost, signUpHost, signOutHost, requestPasswordReset } from '../lib/access';
+import { extractInviteCode, signInHost, signUpHost, signOutHost, requestPasswordReset, signInWithGoogle } from '../lib/access';
 
 export default function HostAndJoinBar({
   user,
@@ -57,6 +57,16 @@ export default function HostAndJoinBar({
       setError(err?.message || 'Authentication failed.');
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function handleGoogle() {
+    setError('');
+    setNotice('');
+    try {
+      await signInWithGoogle();
+    } catch (err) {
+      setError(err?.message || 'Could not start Google sign-in.');
     }
   }
 
@@ -173,6 +183,19 @@ export default function HostAndJoinBar({
               Create Host Account
             </button>
           </div>
+
+          {authTab !== 'forgot' && (
+            <>
+              <button
+                type="button"
+                onClick={handleGoogle}
+                className="w-full rounded bg-white py-2 text-sm font-medium text-zinc-900 hover:bg-zinc-200"
+              >
+                Continue with Google
+              </button>
+              <p className="my-3 text-center text-xs text-zinc-500">or use email</p>
+            </>
+          )}
 
           <form onSubmit={handleAuthSubmit} className="space-y-3">
             <input
