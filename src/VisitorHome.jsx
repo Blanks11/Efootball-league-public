@@ -47,6 +47,7 @@ import KnockoutBracket from './KnockoutBracket.jsx'
 import { downloadStatPng } from './pngExport.js'
 import { localCrestForClub, markCrestBroken, isCrestBroken, crestInitials } from './crests.js'
 import useLiveResults from './useLiveResults.js'
+import { fetchTournamentData } from './lib/access.js'
 
 
 function loadCanvasImage(src) {
@@ -423,19 +424,12 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
       setLoading(true)
       setErr("")
       try {
-        const [pRes, mRes, rRes, gRes] = await Promise.all([
-          supabase.from("players").select("*").eq("session_id", session.id).order("seat"),
-          supabase.from("matches").select("*").eq("session_id", session.id).order("matchday").order("id"),
-          supabase.from("player_ratings").select("*").eq("session_id", session.id),
-          supabase.from("session_groups").select("id,name,position").eq("session_id", session.id).order("position"),
-        ])
+        const data = await fetchTournamentData(session.invite_code, viewerPasscode)
         if (!active) return
-        if (pRes.error) throw pRes.error
-        if (mRes.error) throw mRes.error
-        setPlayers(pRes.data || [])
-        setMatches(mRes.data || [])
-        setRatings(rRes.error ? [] : (rRes.data || []))
-        setSessionGroups(gRes.error ? [] : (gRes.data || []))
+        setPlayers(data.players)
+        setMatches(data.matches)
+        setRatings(data.ratings)
+        setSessionGroups(data.groups)
       } catch (e) {
         if (active) setErr(e?.message || "Failed to load tournament data.")
       } finally {
@@ -444,9 +438,9 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
     }
     loadHub()
     return () => { active = false }
-  }, [session.id])
+  }, [session.id, session.invite_code, viewerPasscode])
 
-  useLiveResults(session.id, setPlayers, setMatches, setRatings)
+  useLiveResults(session.id, session.invite_code, viewerPasscode, setPlayers, setMatches, setRatings, setSessionGroups)
 
   const publicSessions = sessions
   const activePublicSession = session

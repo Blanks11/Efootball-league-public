@@ -34,6 +34,17 @@ export async function verifyViewerAccess(inviteCode, passcode) {
   return rows.some((row) => row?.allowed === true);
 }
 
+// Visitor reads: the database checks the invite code and passcode before returning anything.
+export async function fetchTournamentData(inviteCode, passcode) {
+  const { data, error } = await supabase.rpc('get_tournament_data', {
+    p_invite_code: inviteCode,
+    p_passcode: passcode || '',
+  });
+  if (error) throw error;
+  if (!data) throw new Error('Could not open this tournament. Check the passcode.');
+  return data;
+}
+
 export async function setSessionViewerPasscode(sessionId, passcode) {
   const { error } = await supabase.rpc('set_session_viewer_passcode', {
     p_session_id: sessionId,
