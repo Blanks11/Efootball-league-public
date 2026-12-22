@@ -2,10 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import './aiBall.css'
 
 const IDEAS = ['Who is 1st?', 'Who is the top scorer?', 'What are the latest results?']
-const BW = 84, BH = 36
-const fit = (x, y) => ({ x: Math.max(8, Math.min(x, window.innerWidth - BW - 8)), y: Math.max(8, Math.min(y, window.innerHeight - BH - 8)) })
-const home = () => fit(window.innerWidth - BW - 10, window.innerHeight - BH - 96)
-
 function Ball() {
   return (
     <svg className="ai-face" viewBox="0 0 40 40" aria-hidden="true">
@@ -25,26 +21,9 @@ function Ball() {
 export default function AiBall({ messages, busy, onAsk }) {
   const [open, setOpen] = useState(false)
   const [text, setText] = useState('')
-  const [pos, setPos] = useState(home)
-  const drag = useRef(null)
   const end = useRef(null)
   useEffect(() => { end.current?.scrollIntoView({ block: 'nearest' }) }, [messages.length, busy, open])
 
-  const down = e => {
-    e.currentTarget.setPointerCapture(e.pointerId)
-    drag.current = { sx: e.clientX, sy: e.clientY, x: pos.x, y: pos.y, moved: false }
-  }
-  const move = e => {
-    const d = drag.current
-    if (!d) return
-    const dx = e.clientX - d.sx, dy = e.clientY - d.sy
-    if (Math.hypot(dx, dy) > 8) d.moved = true
-    if (d.moved) setPos(fit(d.x + dx, d.y + dy))
-  }
-  const up = () => {
-    if (drag.current && !drag.current.moved) setOpen(true)
-    drag.current = null
-  }
   const send = q => {
     if (!q.trim() || busy) return
     onAsk(q)
@@ -53,9 +32,7 @@ export default function AiBall({ messages, busy, onAsk }) {
 
   if (!open) {
     return (
-      <button type="button" className="ai-ball" style={{ left: pos.x, top: pos.y }} aria-label="Ask AI, ask questions about the league"
-        onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { drag.current = null }}
-        onClick={e => { if (e.detail === 0) setOpen(true) }}>
+      <button type="button" className="ask-ai" aria-label="Ask AI about the league" onClick={() => setOpen(true)}>
         <span className="ai-mini"><Ball /></span>
         <span className="ai-ball-text">Ask AI</span>
       </button>

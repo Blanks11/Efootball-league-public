@@ -49,3 +49,9 @@ html[data-theme="light"]{--ai-panel:#dde0e9;--ai-ink:#06066b;--ai-bot:#cfd3df;--
 .ai-ball .ai-mini{width:28px;height:28px;display:block;flex:0 0 auto}
 .ai-ball .ai-ball-text{line-height:1;white-space:nowrap}
 .ai-chat header strong small{display:block;font-size:11px;font-weight:500;opacity:.8;margin-top:2px}
+
+/* Header entry point: part of the layout, so it never covers content */
+.efh-subbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 14px;background:#17181c;color:#fff}
+.efh-subbar .ct-topbar-right{display:flex;min-width:0}
+#root .efh-subbar button.ask-ai{margin-left:auto;flex:0 0 auto;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 14px 0 6px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:transparent;color:#fff;font-size:13px;font-weight:700;cursor:pointer}
+.ask-ai .ai-mini{width:28px;height:28px;display:block}

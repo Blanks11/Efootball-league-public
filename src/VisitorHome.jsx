@@ -25,25 +25,6 @@ function sessionNotices(rows, sessionId) {
   );
 }
 
-function ThemeTopBtn() {
-  const read = () => document.documentElement.dataset.theme === "dark";
-  const [dark, setDark] = useState(read);
-  useEffect(() => {
-    const obs = new MutationObserver(() => setDark(read()));
-    obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    return () => obs.disconnect();
-  }, []);
-  return (
-    <button
-      type="button"
-      className="efh-theme-btn"
-      aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
-      onClick={() => document.querySelector(".theme-toggle")?.click()}
-    >
-      <NavIcon name={dark ? "sun" : "moon"} size={18} />
-    </button>
-  );
-}
 import KnockoutBracket from './KnockoutBracket.jsx'
 import { downloadStatPng } from './pngExport.js'
 import { localCrestForClub, markCrestBroken, isCrestBroken, crestInitials } from './crests.js'
@@ -1307,24 +1288,7 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
       </nav>
 
 
-      <AiBall messages={messages} busy={chatBusy} onAsk={askText} />
-      <header className="ct-topbar">
-        <ThemeTopBtn />
-        <div className="ct-topbar-left">
-          <button
-            type="button"
-            className="ct-brand-btn"
-            onClick={() => setTab("home")}
-            aria-label="Go to Home"
-          >
-            <img
-              src="/hero-logo.png"
-              alt={APP_NAME}
-              className="ct-brand-logo"
-              draggable={false}
-            />
-          </button>
-        </div>
+      <header className="efh-subbar">
         <div className="ct-topbar-right">
           {activePublicSession && (
             <button
@@ -1337,6 +1301,7 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
             </button>
           )}
         </div>
+        <AiBall messages={messages} busy={chatBusy} onAsk={askText} />
       </header>
 
       {drawerOpen && (
