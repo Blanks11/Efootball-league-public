@@ -1088,6 +1088,7 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
               <tr>
                 <th>#</th>
                 <th className="sticky-col">Team / Player</th>
+                <th className="num">Pts</th>
                 <th className="num">MP</th>
                 <th className="num">W</th>
                 <th className="num">D</th>
@@ -1095,7 +1096,6 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
                 <th className="num">GF</th>
                 <th className="num">GA</th>
                 <th className="num">GD</th>
-                <th className="num">Pts</th>
                 <th>Last 3</th>
               </tr>
             </thead>
@@ -1121,6 +1121,7 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
                         {isRel && <span className="zone-tag-r">Rel</span>}
                       </span>
                     </td>
+                    <td className="num"><b>{row.pts}</b></td>
                     <td className="num">{row.mp}</td>
                     <td className="num">{row.w}</td>
                     <td className="num">{row.d}</td>
@@ -1128,7 +1129,6 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
                     <td className="num">{row.gf}</td>
                     <td className="num">{row.ga}</td>
                     <td className="num">{row.gd > 0 ? `+${row.gd}` : row.gd}</td>
-                    <td className="num"><b>{row.pts}</b></td>
                     <td>
                       <span className="efh-form" role="img" aria-label={`Last results, oldest first: ${(form[row.id] || []).join(' ') || 'none'}`}>
                         {(form[row.id] || []).map((r, i) => <i key={i} className={`efh-form-${r}`}>{r}</i>)}
