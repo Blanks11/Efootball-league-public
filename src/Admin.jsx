@@ -1668,7 +1668,6 @@ export default function Admin() {
           </button>
         </div>
         )}
-        <button type="button" className="admin-btn-danger" style={{ justifySelf: "end" }} onClick={() => supabase.auth.signOut()}>Log out</button>
       </section>
 
       {!sessionsLoaded && <section className="admin-card"><p className="muted">Loading your tournament...</p></section>}

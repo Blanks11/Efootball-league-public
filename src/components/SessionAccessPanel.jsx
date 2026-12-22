@@ -65,7 +65,7 @@ export default function SessionAccessPanel({ session, onUpdated }) {
   }
 
   return (
-    <div style={{ marginTop: 12, padding: 12, borderRadius: 10, border: '1px solid rgba(148,163,184,0.3)' }}>
+    <div className="access-panel">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
         <strong>Access &amp; Invite Link ({isPrivate ? 'Private' : 'Public'})</strong>
         <button type="button" disabled={busy} onClick={handleTogglePrivacy}>
