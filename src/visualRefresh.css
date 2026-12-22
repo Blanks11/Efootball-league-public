@@ -166,3 +166,14 @@ html #root#root#root .section-card .card-header{padding-top:10px!important;paddi
 html #root#root#root .section-card h2{margin:0!important;font-size:18px!important}
 html #root#root#root .section-card h3{font-size:16px!important}
 html #root#root#root .section-card .card-header button{min-height:36px!important;padding:0 10px!important;font-size:13px!important}
+
+/* Slimmer header and ticker, shorter stat cards, backing for dark crests. Search bar unchanged. */
+html #root .lp-bar{padding-top:6px;padding-bottom:6px;row-gap:6px}
+html #root .lp-bar button{min-height:36px}
+html #root#root#root .ticker-bar{padding-top:4px!important;padding-bottom:4px!important;min-height:0!important}
+html #root#root#root .ticker-card{padding-top:4px!important;padding-bottom:4px!important;min-height:0!important}
+html #root#root#root .live-tag{padding-top:5px!important;padding-bottom:5px!important}
+html #root#root#root .stat-tile{min-height:0!important;padding:10px 12px!important;gap:4px!important}
+html #root#root#root .stat-tile>*{margin-top:0!important;margin-bottom:0!important}
+html #root#root#root .spotlight-row{min-height:0!important;padding:8px 12px!important}
+html[data-theme="dark"] #root img.crest-img{background:rgba(255,255,255,.88)!important;border-radius:50%!important;padding:2px!important;box-sizing:border-box!important;object-fit:contain!important}
