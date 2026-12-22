@@ -160,3 +160,9 @@ html #root#root#root .ct-hero-title{margin:0 0 8px!important;font-size:24px!impo
 html #root#root#root .ct-spotlight{padding:12px 14px!important;margin-top:0!important;margin-bottom:10px!important;min-height:0!important}
 html #root#root#root .ct-spotlight-title{margin:0 0 10px!important;font-size:17px!important;line-height:1.3!important}
 html #root#root#root .ct-spotlight .ct-cta-btn{min-height:40px!important;padding:0 14px!important;margin:0!important;font-size:14px!important}
+
+/* Compact section headings and buttons */
+html #root#root#root .section-card .card-header{padding-top:10px!important;padding-bottom:10px!important;gap:8px!important}
+html #root#root#root .section-card h2{margin:0!important;font-size:18px!important}
+html #root#root#root .section-card h3{font-size:16px!important}
+html #root#root#root .section-card .card-header button{min-height:36px!important;padding:0 10px!important;font-size:13px!important}

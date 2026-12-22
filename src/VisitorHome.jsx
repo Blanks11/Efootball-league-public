@@ -2033,7 +2033,7 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
               <>
                 <section className="section-card">
                   <div className="card-header">
-                    <h2>{`Matchdays Hub (${fixturesPerMd} Fixtures / Matchday)`}</h2>
+                    <h2>Matchdays</h2>
                     <button
                       type="button"
                       className="link-btn"
@@ -2042,9 +2042,6 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
                       All Matches →
                     </button>
                   </div>
-                  <p className="muted" style={{ marginBottom: 12 }}>
-                    Select any matchday to view scheduled fixtures or completed scores and download a branded PNG card.
-                  </p>
                   {matchdayGroups.length === 0 ? (
                     <p className="muted">No matchdays scheduled yet.</p>
                   ) : (
