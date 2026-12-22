@@ -1,127 +1,95 @@
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { supabase } from './supabase.js'
-import { fetchSessions } from './sessionsApi.js'
+import { rowToSession } from './sessionsApi.js'
 import InviteGate from './components/InviteGate.jsx'
 import './publicHub.css'
-import { knockoutRounds, tieWinner, ROUND_NAMES } from './koBracket.js'
 
-function Preview({ id }) {
-  const [data, setData] = useState(null)
-  useEffect(() => {
-    Promise.all(['players', 'matches'].map(t => supabase.from(t).select('*').eq('session_id', id)))
-      .then(([p, m]) => setData({ players: p.data || [], matches: m.data || [] }))
-  }, [id])
-  if (!data) return <p>Loading...</p>
-  const { players, matches } = data
-  const name = x => players.find(p => p.id === x)?.name || 'TBD'
-  const done = m => m.status === 'played' && m.home_score != null
-  const order = (a, b) => (a.matchday || 0) - (b.matchday || 0) || a.id - b.id
-  const played = matches.filter(done).sort(order)
-  const next = matches.filter(m => !done(m) && m.home_id && m.away_id).sort(order)
-  const table = new Map(players.map(p => [p.id, { p, pts: 0, gd: 0 }]))
-  played.filter(m => !m.stage || m.stage === 'league').forEach(m => {
-    [[m.home_id, m.home_score - m.away_score], [m.away_id, m.away_score - m.home_score]].forEach(([x, d]) => {
-      const row = table.get(x)
-      if (row) { row.gd += d; row.pts += d > 0 ? 3 : d === 0 ? 1 : 0 }
-    })
-  })
-  const leader = [...table.values()].sort((a, b) => b.pts - a.pts || b.gd - a.gd)[0]
-  const rounds = knockoutRounds(matches)
-  const round = rounds.find(r => r.ties.some(t => !tieWinner(t)))
-  const line = (m, mid) => <div className="hub-line" key={m.id}><span>{name(m.home_id)}</span><b>{mid}</b><span>{name(m.away_id)}</span></div>
-  return (
-    <>
-      <p>{players.length} players, {played.length} of {matches.length} matches played</p>
-      {round && <p>Now playing: {ROUND_NAMES[round.key] || round.key}</p>}
-      {!rounds.length && played.length > 0 && leader && <p>Leader: {leader.p.name} ({leader.pts} pts)</p>}
-      {played.length > 0 && <p>Latest results</p>}
-      {played.slice(-3).reverse().map(m => line(m, m.home_score + ' - ' + m.away_score))}
-      {next.length > 0 && <p>Up next</p>}
-      {next.slice(0, 3).map(m => line(m, 'v'))}
-    </>
-  )
-}
-
-const kind = s => s.format === 'knockout' ? 'Knockout' : s.hasKnockout ? 'League + Knockout' : 'League'
-
-export default function PublicHub({ Hub, inviteCode = '', unlockedSessionId = '', onUnlockInvite = () => {} }) {
-  const [params, setParams] = useSearchParams()
-  const [sessions, setSessions] = useState(null)
+export default function PublicHub({ Hub, inviteCode = '', unlockedSessionId = '', onUnlockInvite = () => {}, onClearInvite = () => {} }) {
+  const [params] = useSearchParams()
+  const { sessionId: routeSessionId } = useParams()
+  const navigate = useNavigate()
+  const legacySessionId = params.get('s') || ''
+  const [session, setSession] = useState(null)
+  const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState(null)
-  const wanted = params.get('s')
 
   useEffect(() => {
     let live = true
-    fetchSessions()
-      .then(list => { if (live) { setSessions(list); setError('') } })
-      .catch(e => { if (live) setError(e.message || 'Could not load tournaments.') })
-    supabase.from('announcements').select('*').eq('id', 1).maybeSingle().then(({ data }) => {
-      const current = data?.active && (!data.expires_at || Date.now() < Number(data.expires_at))
-      if (live) setNotice(current && String(data.message || '').trim() ? data : null)
-    })
+    const id = routeSessionId || legacySessionId
+    const code = inviteCode.trim()
+
+    if (!id && !code) {
+      setSession(null)
+      setError('')
+      setLoading(false)
+      return () => { live = false }
+    }
+
+    async function resolveSession() {
+      setLoading(true)
+      setError('')
+      setSession(null)
+      try {
+        let query = supabase.from('sessions').select('id,name,format,status,legs,ko_size,ko_legs,group_count,group_qualifiers,use_pots,group_count_auto,group_single_table,group_quals_auto,sort_order,created_at,invite_code,is_private')
+        query = id ? query.eq('id', id) : query.eq('invite_code', code)
+        const { data, error: queryError } = await query.maybeSingle()
+        if (queryError) throw queryError
+        if (!data) throw new Error('No tournament was found for that link or access code.')
+        if (!live) return
+        const resolved = rowToSession(data)
+        setSession(resolved)
+        if (!id) navigate(`/t/${encodeURIComponent(String(resolved.id))}`, { replace: true })
+      } catch (e) {
+        if (live) setError(e?.message || 'Could not open this tournament.')
+      } finally {
+        if (live) setLoading(false)
+      }
+    }
+
+    resolveSession()
     return () => { live = false }
-  }, [wanted])
+  }, [routeSessionId, legacySessionId, inviteCode, navigate])
 
-  const active = (sessions || []).filter(s => s.status === 'active')
-  const open = id => { setParams({ s: id }); window.scrollTo(0, 0) }
-  const selected = (sessions || []).find(s => String(s.id) === String(wanted))
-
-  if (selected) {
-    const isLocked = Boolean(selected.is_private) && String(unlockedSessionId) !== String(selected.id)
+  if (session) {
+    const isLocked = Boolean(session.is_private) && String(unlockedSessionId) !== String(session.id)
     if (isLocked) {
       return (
         <div className="hub-frame">
           <InviteGate
-            initialInviteCode={selected.invite_code || inviteCode}
-            onUnlock={(sessionId, code) => {
-              onUnlockInvite(sessionId, code)
-              open(sessionId)
-            }}
+            key={session.id}
+            sessionId={session.id}
+            initialInviteCode={session.invite_code || inviteCode}
+            onUnlock={(id, code) => onUnlockInvite(id, code)}
           />
           <div style={{ textAlign: 'center', marginTop: 12 }}>
-            <button type="button" className="link-btn" onClick={() => setParams({})}>
-              ← Back to tournaments
+            <button type="button" className="link-btn" onClick={onClearInvite}>
+              ← Back to eFootball Hub
             </button>
           </div>
         </div>
       )
     }
-    return <div className="hub-frame"><Hub key={selected.id} session={selected} sessions={active} onSelectSession={open} onShowAll={() => setParams({})} /></div>
+    return (
+      <div className="hub-frame">
+        <Hub
+          key={session.id}
+          session={session}
+          sessions={[session]}
+          onSelectSession={() => {}}
+          onShowAll={onClearInvite}
+        />
+      </div>
+    )
   }
 
   return (
     <main className="hub-pick">
       <img src="/hero-logo.png" alt="eFootball League Hub" className="hub-pick-logo" />
-      {notice && (
-        <section className="ct-spotlight efh-ann" role="status">
-          <div className="efh-ann-head">
-            <span className="admin-announcement-badge">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M3 10v4h4l9 5V5l-9 5H3zm15-1v6a3.5 3.5 0 0 0 0-6zM6 15l1.5 6H11l-1.5-6z" /></svg>
-              League Notice
-            </span>
-            {notice.expires_at && (
-              <span className="efh-ann-until">
-                Until {new Date(Number(notice.expires_at)).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
-              </span>
-            )}
-          </div>
-          <p className="ct-spotlight-title">{notice.message.trim()}</p>
-        </section>
-      )}
-      <h1>Choose a tournament</h1>
-      {error && <p>{error}</p>}
-      {!error && !sessions && <p>Loading tournaments...</p>}
-      {sessions && !active.length && <p>No tournament is running right now.</p>}
-      {active.map(s => (
-        <article key={s.id} className="hub-card">
-          <h2>{s.name}</h2>
-          <p>{kind(s)}{s.is_private ? ' · Private' : ''}</p>
-          <Preview id={s.id} />
-          <button type="button" className="hub-pick-btn" onClick={() => open(s.id)}><strong>Open tournament</strong></button>
-        </article>
-      ))}
+      <h1>Welcome to eFootball Hub</h1>
+      <p>Enter a tournament link or eight-character access code above to open a tournament.</p>
+      {loading && <p>Opening tournament...</p>}
+      {error && <p role="alert">{error}</p>}
     </main>
   )
 }

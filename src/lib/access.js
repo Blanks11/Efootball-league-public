@@ -6,13 +6,13 @@ export function extractInviteCode(input = '') {
 
   try {
     const url = new URL(raw);
-    const fromQuery = url.searchParams.get('invite');
+    const fromQuery = url.searchParams.get('join') || url.searchParams.get('invite');
     if (fromQuery) return fromQuery.trim();
   } catch {
     // Not a full URL; check query-string-like text or raw code
   }
 
-  const match = raw.match(/[?&]invite=([^&#]+)/i);
+  const match = raw.match(/[?&](?:join|invite)=([^&#]+)/i);
   if (match && match[1]) {
     return decodeURIComponent(match[1]).trim();
   }

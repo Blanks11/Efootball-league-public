@@ -12,7 +12,7 @@ export default function SessionAccessPanel({ session, onUpdated }) {
 
   const inviteCode = session.invite_code || '';
   const inviteUrl = inviteCode
-    ? `${window.location.origin}/?invite=${encodeURIComponent(inviteCode)}`
+    ? `${window.location.origin}/?join=${encodeURIComponent(inviteCode)}`
     : '';
 
   async function handleTogglePrivacy() {
