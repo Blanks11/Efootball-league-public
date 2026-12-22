@@ -1968,7 +1968,7 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
             {tab === 'ratings' && (
               <section className="section-card">
                 <div className="card-header">
-                      <h2>Team-Scoped Player Ratings</h2>
+                      <h2>Player Ratings</h2>
                       <button type="button" className="link-btn" onClick={() => downloadStatPng({
                         filename: "player-ratings.png",
                         title: "Player Ratings",
@@ -1980,9 +1980,6 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
                         }))
                       })}>Download PNG</button>
                     </div>
-                <p className="muted" style={{ marginBottom: 10 }}>
-                  Grouped by team + player so identical names on different teams stay completely separate.
-                </p>
                 <div className="nav-pills" style={{ marginBottom: 12 }}>
                   {ratingTeams.map((t) => (
                     <button

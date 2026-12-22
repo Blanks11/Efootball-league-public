@@ -177,3 +177,34 @@ html #root#root#root .stat-tile{min-height:0!important;padding:10px 12px!importa
 html #root#root#root .stat-tile>*{margin-top:0!important;margin-bottom:0!important}
 html #root#root#root .spotlight-row{min-height:0!important;padding:8px 12px!important}
 html[data-theme="dark"] #root img.crest-img{background:rgba(255,255,255,.88)!important;border-radius:50%!important;padding:2px!important;box-sizing:border-box!important;object-fit:contain!important}
+
+/* Shape system: soft cards (18px), inner blocks (12px), pill controls */
+html #root#root#root :is(.section-card,.ct-spotlight,.ticker-bar){border-radius:18px!important}
+html #root#root#root .section-card::before{display:none!important}
+html #root#root#root .card-header{border-radius:17px 17px 0 0!important}
+html #root#root#root :is(.stat-tile,.spotlight-row,.table-wrap,.fixture-card,.h2h-scoreboard,.h2h-metric,.h2h-meeting-row,.h2h-select-menu,.ticker-card){border-radius:12px!important}
+html #root#root#root .h2h-picker button:not(.h2h-select-menu button){border-radius:12px!important}
+html #root#root#root :is(.link-btn,.ct-cta-btn,.live-tag,.h2h-played-badge,.h2h-bar,.category-badge){border-radius:999px!important}
+html #root#root#root .h2h-bar{overflow:hidden}
+html #root#root#root .efh-bottom-nav .efh-bn-item{border-radius:14px!important}
+html #root#root#root .efh-bottom-nav .efh-bn-item::before,html #root#root#root .efh-bottom-nav .efh-bn-item::after{display:none!important}
+html #root#root#root .efh-bottom-nav .efh-bn-item.is-active{background:rgba(216,31,47,.22)!important;box-shadow:none!important}
+
+/* Header: pills, one row when signed in */
+html #root .lp-bar button{border-radius:999px}
+html #root .lp-bar .lp-icon{width:36px;height:36px}
+html #root .lp-bar:has(nav){grid-template-columns:36px minmax(0,1fr) auto}
+html #root .lp-bar:has(nav) .lp-brand{display:none}
+html #root .lp-bar:has(nav) nav{grid-column:2;grid-row:1;gap:0;padding:3px;border-radius:999px;background:#26282e}
+html #root .lp-bar:has(nav) .lp-icon{grid-column:1;grid-row:1}
+html #root .lp-bar:has(nav) .lp-end{grid-column:3;grid-row:1}
+html #root .lp-bar nav button{border:0;min-height:30px}
+
+/* Head-to-Head: managers side by side, small swap between */
+html #root#root#root .h2h-controls{display:grid!important;grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr)!important;gap:6px!important;align-items:end!important}
+html #root#root#root .h2h-swap-btn{width:36px!important;height:36px!important;min-height:0!important;padding:0!important;border-radius:50%!important;align-self:end;margin:0 0 8px!important}
+html #root#root#root .h2h-picker{min-width:0!important}
+html #root#root#root .h2h-select-menu{min-width:220px}
+html #root#root#root .h2h-picker:last-child .h2h-select-menu{left:auto!important;right:0!important}
+html #root#root#root .h2h-sub{display:none!important}
+html[data-theme="dark"] #root .h2h-crest img{background:rgba(255,255,255,.88)!important;border-radius:50%!important;padding:4px!important;box-sizing:border-box!important;object-fit:contain!important}
