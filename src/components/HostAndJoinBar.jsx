@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { extractInviteCode, signInHost, signUpHost, signOutHost } from '../lib/access';
+import { extractInviteCode, signInHost, signUpHost, signOutHost, requestPasswordReset } from '../lib/access';
 
 export default function HostAndJoinBar({
   user,
@@ -10,7 +10,7 @@ export default function HostAndJoinBar({
   onAuthChanged,
 }) {
   const [inviteInput, setInviteInput] = useState('');
-  const [authTab, setAuthTab] = useState('signin'); // 'signin' | 'signup'
+  const [authTab, setAuthTab] = useState('signin'); // 'signin' | 'signup' | 'forgot'
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -35,6 +35,11 @@ export default function HostAndJoinBar({
     setNotice('');
     setBusy(true);
     try {
+      if (authTab === 'forgot') {
+        await requestPasswordReset(email);
+        setNotice(`If ${email.trim()} has an account, a reset link is on its way. Check spam too.`);
+        return;
+      }
       if (authTab === 'signup') {
         const res = await signUpHost(email, password);
         if (!res?.session) {
@@ -178,22 +183,37 @@ export default function HostAndJoinBar({
               placeholder="Host email"
               className="w-full rounded border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white"
             />
-            <input
-              type="password"
-              required
-              minLength={6}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Password (min 6 chars)"
-              className="w-full rounded border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white"
-            />
+            {authTab !== 'forgot' && (
+              <input
+                type="password"
+                required
+                minLength={6}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Password (min 6 chars)"
+                className="w-full rounded border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white"
+              />
+            )}
             <button
               type="submit"
               disabled={busy}
               className="w-full rounded bg-red-600 py-2 text-sm font-medium text-white hover:bg-red-500 disabled:opacity-60"
             >
-              {busy ? 'Please wait...' : authTab === 'signup' ? 'Create Account' : 'Sign In'}
+              {busy ? 'Please wait...' : authTab === 'forgot' ? 'Send reset link' : authTab === 'signup' ? 'Create Account' : 'Sign In'}
             </button>
+            {authTab !== 'signup' && (
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthTab(authTab === 'forgot' ? 'signin' : 'forgot');
+                  setError('');
+                  setNotice('');
+                }}
+                className="w-full py-1 text-sm text-zinc-400 underline"
+              >
+                {authTab === 'forgot' ? 'Back to sign in' : 'Forgot password?'}
+              </button>
+            )}
           </form>
         </div>
       )}
