@@ -5,7 +5,7 @@ import { rowToSession } from './sessionsApi.js'
 import InviteGate from './components/InviteGate.jsx'
 import './publicHub.css'
 
-export default function PublicHub({ Hub, inviteCode = '', unlockedSessionId = '', viewerPasscode = '', onUnlockInvite = () => {}, onClearInvite = () => {} }) {
+export default function PublicHub({ Hub, renderHome, inviteCode = '', unlockedSessionId = '', viewerPasscode = '', onUnlockInvite = () => {}, onClearInvite = () => {} }) {
   const [params] = useSearchParams()
   const { sessionId: routeSessionId } = useParams()
   const navigate = useNavigate()
@@ -82,13 +82,5 @@ export default function PublicHub({ Hub, inviteCode = '', unlockedSessionId = ''
     )
   }
 
-  return (
-    <main className="hub-pick">
-      <img src="/hero-logo.png" alt="eFootball League Hub" className="hub-pick-logo" />
-      <h1>Welcome to eFootball Hub</h1>
-      <p>Enter a tournament link or eight-character access code above to open a tournament.</p>
-      {loading && <p>Opening tournament...</p>}
-      {error && <p role="alert">{error}</p>}
-    </main>
-  )
+  return renderHome({ loading, error })
 }
