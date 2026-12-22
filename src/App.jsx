@@ -5,6 +5,7 @@ import { getOwnedSession, extractInviteCode } from './lib/access';
 import HostAndJoinBar from './components/HostAndJoinBar';
 import ErrorBoundary from './components/ErrorBoundary';
 import PublicHub from './PublicHub';
+import Landing from './components/Landing';
 import VisitorHome from './VisitorHome';
 import Admin from './Admin';
 import ResetPassword from './components/ResetPassword';
@@ -92,6 +93,17 @@ export default function App() {
   // Kept outside the loading switch below, so sign-in events don't reset the form.
   if (pathname === '/reset-password') return <ResetPassword />;
 
+  const renderHome = (status) => (
+    <Landing
+      {...status}
+      user={user}
+      ownedSession={ownedSession}
+      onJoinInvite={handleJoinInvite}
+      onOpenStudio={() => setMode('studio')}
+      onAuthChanged={syncAuthAndOwner}
+    />
+  );
+
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100">
       <HostAndJoinBar
@@ -102,7 +114,7 @@ export default function App() {
           if (nextMode === 'studio' && !user) return;
           setMode(nextMode);
         }}
-        onJoinInvite={handleJoinInvite}
+        onHome={() => { setMode('view'); handleClearInvite(); }}
         onAuthChanged={syncAuthAndOwner}
       />
 
@@ -118,6 +130,7 @@ export default function App() {
             <Route path="/t/:sessionId" element={
               <PublicHub
                 Hub={VisitorHome}
+                renderHome={renderHome}
                 inviteCode={inviteCode}
                 unlockedSessionId={unlockedSessionId}
                 viewerPasscode={viewerPasscode}
@@ -132,6 +145,7 @@ export default function App() {
             <Route path="*" element={
               <PublicHub
                 Hub={VisitorHome}
+                renderHome={renderHome}
                 inviteCode={inviteCode}
                 unlockedSessionId={unlockedSessionId}
                 viewerPasscode={viewerPasscode}
