@@ -1,3 +1,4 @@
+import { APP_NAME } from './brand.js'
 import React, { useEffect, useMemo, useState, useRef } from "react"
 import { supabase } from './supabase.js'
 import AiBall from './AiBall.jsx'
@@ -1318,7 +1319,7 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
           >
             <img
               src="/hero-logo.png"
-              alt="eFootball League Hub"
+              alt={APP_NAME}
               className="ct-brand-logo"
               draggable={false}
             />
@@ -1581,7 +1582,7 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
         </div>
       )}
 
-      {loading && <div className="section-card"><p className="muted">Loading tournament data...</p></div>}
+      {loading && <div className="section-card"><p className="muted"><span className="spin" /> Loading tournament data…</p></div>}
       {err && <div className="section-card"><p>{err}</p></div>}
 
       {!loading && !err && (
@@ -1591,7 +1592,7 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
               <>
                 <div className="ct-hero-block">
                   <h1 className="ct-hero-title">
-                    {activePublicSession?.name || "eFootball League Hub"}
+                    {activePublicSession?.name || APP_NAME}
                   </h1>
                   <p className="ct-hero-sub">
                     {isKnockoutFormat

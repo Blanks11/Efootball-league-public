@@ -1,3 +1,4 @@
+import { APP_NAME } from './brand.js';
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { crestInitials } from "./crests.js";
 
@@ -100,7 +101,7 @@ async function exportEfootballH2hPng({
   ctx.textAlign = "left";
   ctx.fillStyle = "#ffd21f";
   ctx.font = F(800, 18);
-  ctx.fillText("EFOOTBALL LEAGUE HUB · HEAD-TO-HEAD", 56, 64);
+  ctx.fillText(`${APP_NAME.toUpperCase()} · HEAD-TO-HEAD`, 56, 64);
 
   ctx.fillStyle = P.headInk;
   ctx.font = F(900, 38);
@@ -256,7 +257,7 @@ async function exportEfootballH2hPng({
   ctx.textAlign = "left";
   ctx.fillStyle = P.soft;
   ctx.font = F(700, 18);
-  ctx.fillText("eFootball League Hub", 56, footerY);
+  ctx.fillText(APP_NAME, 56, footerY);
 
   if (logoImg) {
     roundRectPath(ctx, width - 200, height - 88, 144, 66, 22);

@@ -6,6 +6,7 @@ import App from './App.jsx'
 import './themeLight.css'
 import './theme.css'
 import './theme.js'
+import './loading.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -20,3 +21,4 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("/sw.js").catch(() => {});
   });
 }
+import './visualRefresh.css'

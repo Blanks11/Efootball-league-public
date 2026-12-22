@@ -1,13 +1,13 @@
 {
-  "name": "eFootball League Hub",
-  "short_name": "eFootball Hub",
+  "name": "eFootball Tables Hub",
+  "short_name": "eFootball Tables Hub",
   "description": "Live standings, matchday fixtures, player stats, and admin hub.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#051447",
-  "theme_color": "#051447",
+  "background_color": "#17181c",
+  "theme_color": "#17181c",
   "icons": [
     {
       "src": "/app-icon.png",

@@ -1,3 +1,4 @@
+import { APP_NAME } from './brand.js'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { supabase } from './supabase.js'
@@ -62,7 +63,7 @@ export default function PublicHub({ Hub, renderHome, inviteCode = '', unlockedSe
           />
           <div style={{ textAlign: 'center', marginTop: 12 }}>
             <button type="button" className="link-btn" onClick={onClearInvite}>
-              ← Back to eFootball Hub
+              ← Back to {APP_NAME}
             </button>
           </div>
         </div>
