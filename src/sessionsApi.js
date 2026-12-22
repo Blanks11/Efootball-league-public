@@ -7,6 +7,8 @@ export function rowToSession(r) {
   return {
     id: r.id,
     name: r.name,
+    invite_code: r.invite_code || '',
+    is_private: Boolean(r.is_private),
     format: r.format,
     status: r.status,
     replays: r.legs || 1,

@@ -1,28 +1,16 @@
 import React, { useEffect, useState, useCallback } from 'react';
+import { Route, Routes, useNavigate } from 'react-router-dom';
 import { supabase } from './supabase';
 import { getOwnedSession, extractInviteCode } from './lib/access';
 import HostAndJoinBar from './components/HostAndJoinBar';
 import ErrorBoundary from './components/ErrorBoundary';
 import PublicHub from './PublicHub';
+import VisitorHome from './VisitorHome';
 import Admin from './Admin';
 
 function readInviteFromUrl() {
   const params = new URLSearchParams(window.location.search);
-  return extractInviteCode(params.get('invite') || '');
-}
-
-function FallbackHub({ session, onShowAll }) {
-  return (
-    <section className="admin-card" style={{ maxWidth: 720, margin: '24px auto' }}>
-      <h2>{session?.name || 'Tournament Hub'}</h2>
-      <p className="muted">
-        Format: {session?.format || 'league'} · Status: {session?.status || 'active'}
-      </p>
-      <button type="button" className="admin-btn-secondary" onClick={onShowAll}>
-        ← Back to tournaments
-      </button>
-    </section>
-  );
+  return extractInviteCode(params.get('join') || params.get('invite') || '');
 }
 
 export default function App() {
@@ -32,6 +20,7 @@ export default function App() {
   const [unlockedSessionId, setUnlockedSessionId] = useState('');
   const [mode, setMode] = useState('view'); // 'view' | 'studio'
   const [loadingAuth, setLoadingAuth] = useState(true);
+  const navigate = useNavigate();
 
   const syncAuthAndOwner = useCallback(async () => {
     setLoadingAuth(true);
@@ -77,13 +66,14 @@ export default function App() {
     setInviteCode(clean);
     setMode('view');
 
-    const url = new URL(window.location.href);
-    if (clean) {
-      url.searchParams.set('invite', clean);
-    } else {
-      url.searchParams.delete('invite');
-    }
-    window.history.pushState({}, '', url.toString());
+    if (clean) navigate(`/?join=${encodeURIComponent(clean)}`);
+    else navigate('/');
+  }
+
+  function handleClearInvite() {
+    setInviteCode('');
+    setUnlockedSessionId('');
+    navigate('/');
   }
 
   return (
@@ -108,15 +98,32 @@ export default function App() {
         ) : mode === 'studio' && user ? (
           <Admin />
         ) : (
-          <PublicHub
-            Hub={FallbackHub}
-            inviteCode={inviteCode}
-            unlockedSessionId={unlockedSessionId}
-            onUnlockInvite={(sessionId, code) => {
-              setUnlockedSessionId(String(sessionId || ''));
-              if (code) handleJoinInvite(code);
-            }}
-          />
+          <Routes>
+            <Route path="/t/:sessionId" element={
+              <PublicHub
+                Hub={VisitorHome}
+                inviteCode={inviteCode}
+                unlockedSessionId={unlockedSessionId}
+                onUnlockInvite={(sessionId, code) => {
+                  setUnlockedSessionId(String(sessionId || ''));
+                  if (code) setInviteCode(extractInviteCode(code));
+                }}
+                onClearInvite={handleClearInvite}
+              />
+            } />
+            <Route path="*" element={
+              <PublicHub
+                Hub={VisitorHome}
+                inviteCode={inviteCode}
+                unlockedSessionId={unlockedSessionId}
+                onUnlockInvite={(sessionId, code) => {
+                  setUnlockedSessionId(String(sessionId || ''));
+                  if (code) setInviteCode(extractInviteCode(code));
+                }}
+                onClearInvite={handleClearInvite}
+              />
+            } />
+          </Routes>
         )}
       </ErrorBoundary>
     </div>

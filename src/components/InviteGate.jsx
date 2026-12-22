@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { verifyViewerAccess } from '../lib/access';
 
-export default function InviteGate({ initialInviteCode = '', onUnlock }) {
+export default function InviteGate({ initialInviteCode = '', sessionId = '', onUnlock }) {
   const [inviteCode, setInviteCode] = useState(initialInviteCode);
   const [passcode, setPasscode] = useState('');
   const [error, setError] = useState('');
@@ -17,10 +17,8 @@ export default function InviteGate({ initialInviteCode = '', onUnlock }) {
 
     setLoading(true);
     try {
-      const { sessionId, allowed } = await verifyViewerAccess(inviteCode, passcode);
-      if (!sessionId) {
-        setError('Invite code not found.');
-      } else if (!allowed) {
+      const allowed = await verifyViewerAccess(inviteCode, passcode);
+      if (!allowed) {
         setError('Incorrect passcode.');
       } else {
         onUnlock(sessionId, inviteCode.trim());
@@ -41,6 +39,7 @@ export default function InviteGate({ initialInviteCode = '', onUnlock }) {
           placeholder="Invite code"
           value={inviteCode}
           onChange={(e) => setInviteCode(e.target.value)}
+          readOnly={Boolean(initialInviteCode)}
           style={{ padding: 10, borderRadius: 8, border: '1px solid #374151', background: '#1f2937', color: '#fff' }}
         />
         <input
