@@ -31,9 +31,7 @@ export default function PublicHub({ Hub, inviteCode = '', unlockedSessionId = ''
       setError('')
       setSession(null)
       try {
-        let query = supabase.from('sessions').select('id,name,format,status,legs,ko_size,ko_legs,group_count,group_qualifiers,use_pots,group_count_auto,group_single_table,group_quals_auto,sort_order,created_at,invite_code,is_private')
-        query = id ? query.eq('id', id) : query.eq('invite_code', code)
-        const { data, error: queryError } = await query.maybeSingle()
+        const { data, error: queryError } = await supabase.rpc('find_session', id ? { p_id: id } : { p_invite_code: code })
         if (queryError) throw queryError
         if (!data) throw new Error('No tournament was found for that link or access code.')
         if (!live) return
