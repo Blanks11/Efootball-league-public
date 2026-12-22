@@ -1,7 +1,6 @@
 import { APP_NAME } from './brand.js'
 import React, { useEffect, useMemo, useState, useRef } from "react"
 import { supabase } from './supabase.js'
-import AiBall from './AiBall.jsx'
 import './bottomNav.css'
 import './polish.css'
 import './publicTheme.css'
@@ -363,17 +362,6 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
   const [pausedGroupId, setPausedGroupId] = useState(null)
   const [teamFilter, setTeamFilter] = useState("ALL")
   const [selectedMatchday, setSelectedMatchday] = useState(1)
-  const [messages, setMessages] = useState([
-    { role: "bot", text: "Ask me about standings, top scorers, fixtures, or player ratings." },
-  ])
-  const [question, setQuestion] = useState("")
-  const [chatBusy, setChatBusy] = useState(false)
-  const messagesEndRef = useRef(null)
-
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" })
-  }, [messages, chatBusy, tab])
-
   useEffect(() => {
     let alive = true;
     const fetchAnnouncements = async () => {
@@ -1084,100 +1072,6 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
   const topScorer = leaders.flatMap((g) => g.items).find((x) => x.title === 'Top Scorer')
   const topPoss = leaders.flatMap((g) => g.items).find((x) => x.title === 'Highest Possession')
 
-  async function askText(rawText) {
-    const trimmed = rawText.trim()
-    if (!trimmed || chatBusy) return
-
-    setQuestion('')
-    setChatBusy(true)
-    setMessages((prev) => [...prev, { role: 'user', text: trimmed }])
-
-    const tournamentData = {
-      standings: standings.map(({ id, statTotals, statCounts, ...rest }, idx) => ({
-        rank: idx + 1,
-        indicator: getFormIndicator(rest),
-        zone: idx + 1 <= qualCutoff ? 'Qualification Zone' : idx + 1 >= relStart ? 'Relegation Zone' : 'Mid Table',
-        ...rest,
-      })),
-      playerStatTotals: standings.map((p) => ({
-        player: String(p.name || "").replace(/[–—-]+$/g, "").trim(),
-        wins: p.w,
-        goalsFor: p.gf,
-        goalsAgainst: p.ga,
-        avgPossession: p.statCounts.possession
-          ? Number((p.statTotals.possession / p.statCounts.possession).toFixed(1))
-          : null,
-        totals: p.statTotals,
-      })),
-      teamScopedPlayerRatings: teamScopedRatings,
-      playedMatches: playedMatches.slice(-30).map((m) => ({
-        stage: m.stage,
-        matchday: m.matchday,
-        home: nameOf(m.home_id),
-        away: nameOf(m.away_id),
-        home_score: m.home_score,
-        away_score: m.away_score,
-        home_pens: m.home_pens,
-        away_pens: m.away_pens,
-      })),
-      upcomingFixtures: upcomingMatches.slice(0, 30).map((m) => ({
-        stage: m.stage,
-        matchday: m.matchday,
-        home: nameOf(m.home_id),
-        away: nameOf(m.away_id),
-      })),
-    }
-
-    const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), 25000)
-
-    try {
-      const baseUrl = import.meta.env.VITE_SUPABASE_URL
-      const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
-      if (!baseUrl || !anonKey) {
-        throw new Error('Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY in .env')
-      }
-
-      const fnUrl = `${baseUrl}/functions/v1/tournament-chat`
-      const res = await fetch(fnUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'apikey': anonKey,
-          'Authorization': `Bearer ${anonKey}`,
-        },
-        body: JSON.stringify({ question: trimmed, sessionId: session.id }),
-        signal: controller.signal,
-      })
-
-      const rawResp = await res.text()
-      let data = null
-      try {
-        data = JSON.parse(rawResp)
-      } catch {
-        data = { error: rawResp || `HTTP ${res.status}` }
-      }
-
-      if (!res.ok) {
-        throw new Error(data?.error || data?.message || `HTTP ${res.status}`)
-      }
-
-      setMessages((prev) => [
-        ...prev,
-        { role: 'bot', text: data?.answer || 'No answer returned.' },
-      ])
-    } catch (err) {
-      const baseUrl = import.meta.env.VITE_SUPABASE_URL || '(missing VITE_SUPABASE_URL)'
-      const msg = err?.name === 'AbortError'
-        ? `Request timed out calling ${baseUrl}/functions/v1/tournament-chat.`
-        : `${err?.message || String(err)} (URL: ${baseUrl}/functions/v1/tournament-chat)`
-      setMessages((prev) => [...prev, { role: 'bot', text: `Error: ${msg}`, fresh: true }])
-    } finally {
-      clearTimeout(timer)
-      setChatBusy(false)
-    }
-  }
-
   function renderStandingsTable(limitRows = null) {
     const rows = limitRows ? standings.slice(0, limitRows) : standings
     return (
@@ -1288,21 +1182,6 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
       </nav>
 
 
-      <header className="efh-subbar">
-        <div className="ct-topbar-right">
-          {activePublicSession && (
-            <button
-              type="button"
-              className="ct-session-pill"
-              onClick={() => setDrawerOpen(true)}
-              title="Switch tournament session"
-            >
-              {activePublicSession.name} ▾
-            </button>
-          )}
-        </div>
-        <AiBall messages={messages} busy={chatBusy} onAsk={askText} />
-      </header>
 
       {drawerOpen && (
         <div
@@ -1394,7 +1273,7 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
             type="search"
             value={quickSearch}
             onChange={(e) => setQuickSearch(e.target.value)}
-            placeholder="Search managers, clubs, matchdays, fixtures or rated players..."
+            placeholder="Search players or clubs"
             aria-label="Search managers, clubs, matchdays, fixtures or rated players"
             className="efh-search-input"
           />
