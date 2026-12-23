@@ -1,16 +1,31 @@
-.tour-layer{position:fixed;inset:0;z-index:100000}
-.tour-dim{background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:16px}
-.tour-spot{position:fixed;border:2px solid #ffd21f;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.65);pointer-events:none;transition:all .2s}
-.tour-arrow{position:fixed;width:28px;text-align:center;font-size:24px;color:#ffd21f;animation:tourBob .9s ease-in-out infinite alternate}
-.tour-arrow.is-down{animation-direction:alternate-reverse}
-@keyframes tourBob{from{transform:translateY(-3px)}to{transform:translateY(4px)}}
-.tour-card{position:fixed;left:16px;right:16px;max-width:360px;margin:0 auto;max-height:220px;overflow-y:auto;padding:14px 16px;border-radius:14px;background:#fff;color:#111827;box-shadow:0 12px 32px rgba(0,0,0,.45);text-align:left}
-.tour-ask{position:static;width:100%}
-.tour-card h3{margin:2px 0 6px;font-size:17px;color:#111827}
-.tour-card p{margin:0 0 12px;font-size:14px;line-height:1.45;color:#374151}
-.tour-card small{color:#6b7280}
-.tour-actions{display:flex;justify-content:space-between;gap:10px}
-#root ~ .tour-layer button,.tour-layer button{padding:9px 16px;border-radius:8px;border:0;font-weight:700;font-size:14px}
-.tour-layer .tour-skip{background:#e5e7eb;color:#111827}
-.tour-layer .tour-next{background:#dc2626;color:#fff}
-@media (prefers-reduced-motion:reduce){.tour-arrow{animation:none}.tour-spot{transition:none}}
+.tg-layer{position:fixed;inset:0;z-index:100000}
+.tg-dim{background:rgba(10,11,14,.72);display:flex;align-items:center;justify-content:center;padding:20px;animation:tg-fade .25s}
+.tg-spot{position:fixed;border:2px solid #d81f2f;border-radius:16px;box-shadow:0 0 0 9999px rgba(10,11,14,.72);pointer-events:none;transition:all .45s cubic-bezier(.3,1.2,.4,1);animation:tg-ring 1.4s ease-out infinite}
+@keyframes tg-ring{0%{outline:0 solid rgba(216,31,47,.8)}100%{outline:12px solid rgba(216,31,47,0)}}
+.tg-point{position:fixed;width:22px;height:22px;transition:all .45s cubic-bezier(.3,1.2,.4,1)}
+.tg-point i{display:block;width:16px;height:16px;margin:0 3px;border:solid #fff;border-width:0 4px 4px 0;transform:rotate(45deg);animation:tg-bob .6s ease-in-out infinite alternate}
+.tg-point.is-up i{transform:rotate(225deg)}
+@keyframes tg-bob{from{translate:0 -4px}to{translate:0 5px}}
+.tg-card{box-sizing:border-box;width:calc(100% - 32px);max-width:360px;padding:40px 18px 16px;border-radius:24px;background:#17181c;color:#fff;border:1px solid #2f313a;border-top:4px solid #d81f2f;box-shadow:0 18px 44px rgba(0,0,0,.5);text-align:center;font-family:Barlow,system-ui,sans-serif}
+.tg-move{position:fixed;left:0;right:0;margin:0 auto;transition:top .45s cubic-bezier(.3,1.2,.4,1)}
+.tg-center{position:relative;animation:tg-pop .4s cubic-bezier(.3,1.4,.5,1)}
+.tg-guide{position:absolute;top:-38px;left:calc(50% - 45px);width:90px;transition:transform .45s}
+.tg-guide img{display:block;width:100%;animation:tg-float 1.6s ease-in-out infinite alternate;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}
+@keyframes tg-float{from{translate:0 -3px;rotate:-2deg}to{translate:0 4px;rotate:2deg}}
+.tg-card h3{margin:0 0 6px;font:800 22px/1.15 'Barlow Condensed',sans-serif;color:#fff!important}
+.tg-card p{margin:0 0 14px;font-size:14px;line-height:1.45;color:#c5c9d3!important}
+.tg-text{animation:tg-in .35s ease-out}
+.tg-dots{display:flex;justify-content:center;gap:6px;margin-bottom:14px}
+.tg-dots i{width:7px;height:7px;border-radius:9px;background:#565a66;transition:all .35s}
+.tg-dots i.is-on{width:22px;background:#d81f2f}
+.tg-actions{display:flex;justify-content:space-between;gap:10px}
+.tg-layer .tg-actions button{min-height:40px;padding:0 20px;border-radius:999px!important;font:700 14px Barlow,system-ui,sans-serif;cursor:pointer}
+.tg-layer .tg-skip{background:transparent!important;color:#fff!important;border:1px solid #565a66!important}
+.tg-layer .tg-next{background:#d81f2f!important;color:#fff!important;border:0!important}
+.tg-tab{position:fixed;right:0;bottom:30%;z-index:10001;display:flex;flex-direction:column;align-items:center;gap:2px;width:60px;padding:8px 4px;border:1px solid #2f313a!important;border-right:0!important;border-radius:18px 0 0 18px!important;background:#17181c!important;color:#fff!important;font:700 11px Barlow,system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);animation:tg-slide .4s ease-out;cursor:pointer}
+.tg-tab img{width:40px}
+@keyframes tg-fade{from{opacity:0}}
+@keyframes tg-pop{from{opacity:0;scale:.85}}
+@keyframes tg-in{from{opacity:0;translate:14px 0}}
+@keyframes tg-slide{from{translate:100% 0}}
+@media (prefers-reduced-motion:reduce){.tg-layer *,.tg-layer,.tg-tab{animation:none!important;transition:none!important}}

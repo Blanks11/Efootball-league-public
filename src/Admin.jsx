@@ -17,7 +17,7 @@ import {
 import { fetchSessions, createSessionRow, updateSessionStatus, deleteSessionRow } from './sessionsApi.js'
 import { planKnockoutChange, applyKnockoutChange, resetWarning, knockoutRounds, tieWinner, goalsFor, ROUND_NAMES, CLEARED } from './koBracket.js'
 import AdminPopup from './AdminPopup.jsx'
-import GuidedTour, { resetTours } from './components/GuidedTour.jsx'
+import GuidedTour from './components/GuidedTour.jsx'
 import { TOURS } from './components/tourSteps.js'
 import SessionAccessPanel from './components/SessionAccessPanel.jsx'
 import GroupDraw from './GroupDraw.jsx'
@@ -186,7 +186,7 @@ export default function Admin() {
   const [loadError, setLoadError] = useState("");
   const [qualList, setQualList] = useState([]);
   const [panel, setPanel] = useState(null);
-  const [tourRun, setTourRun] = useState(0);
+  
   const [showPlayed, setShowPlayed] = useState(false);
   const [fixSearch, setFixSearch] = useState("");
   const [fixMsg, setFixMsg] = useState("");
@@ -1355,7 +1355,7 @@ export default function Admin() {
       return setRatingMsg(`Select 1 to ${MAX_RATING_PHOTOS} ${side.toUpperCase()} ratings screenshots first.`)
     }
 
-    setRatingBusy(true)
+    setRatingBusy(`read-${side}`)
     let accumulated = []
     let detectedTeam = ''
     let totalExtractedCount = 0
@@ -1437,7 +1437,7 @@ export default function Admin() {
       return setRatingMsg(`Add at least one valid player name and rating (1.0–10.0) for ${teamLabel}.`)
     }
 
-    setRatingBusy(true)
+    setRatingBusy(`save-${side}`)
     setRatingMsg(`Saving ${validRows.length} ratings for ${teamLabel}...`)
     try {
       if (ratingMatchId) {
@@ -1569,10 +1569,10 @@ export default function Admin() {
           <button
             type="button"
             className="admin-btn-primary"
-            disabled={!filesVal.length || ratingBusy}
+            disabled={!filesVal.length || !!ratingBusy}
             onClick={() => extractSideRatings(side)}
           >
-            Read {label} Ratings ({filesVal.length || 0} {filesVal.length === 1 ? 'photo' : 'photos'})
+            {ratingBusy === `read-${side}` ? <><Busy /> Reading ratings...</> : <>Read {label} Ratings ({filesVal.length || 0} {filesVal.length === 1 ? 'photo' : 'photos'})</>}
           </button>
         </div>
 
@@ -1615,8 +1615,8 @@ export default function Admin() {
               <button type="button" className="admin-btn-ghost" onClick={() => addRatingRow(side)}>
                 + Add player / sub
               </button>
-              <button type="button" className="admin-btn-primary" disabled={ratingBusy} onClick={() => saveSideRatings(side)}>
-                Save {rows.length} {label} Ratings ({teamVal || side})
+              <button type="button" className="admin-btn-primary" disabled={!!ratingBusy} onClick={() => saveSideRatings(side)}>
+                {ratingBusy === `save-${side}` ? <><Busy /> Saving ratings...</> : <>Save {rows.length} {label} Ratings ({teamVal || side})</>}
               </button>
             </div>
           </div>
@@ -1986,9 +1986,6 @@ export default function Admin() {
                 onClick={() => setOpenedSessionId(null)}
               >
                 ← Back to Sessions
-              </button>
-              <button type="button" className="alt admin-btn-secondary" style={{ marginLeft: 8 }} onClick={() => { resetTours(); setTourRun(n => n + 1) }}>
-                Show tutorial
               </button>
             </div>
             <SessionAccessPanel
@@ -2567,7 +2564,7 @@ export default function Admin() {
 
       {area === "sessions" && openedSessionId && session?.user && (
         <GuidedTour
-          key={`${panel || "page"}-${tourRun}`}
+          key={panel || "page"}
           tourKey={panel || "page"}
           userId={session.user.id}
           tour={panel ? TOURS[panel] || { title: "", steps: [] } : TOURS.page}
