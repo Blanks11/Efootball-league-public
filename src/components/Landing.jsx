@@ -5,6 +5,23 @@ import AuthPanel from './AuthPanel';
 import { APP_NAME } from '../brand';
 import TkLoader from './TkLoader';
 
+const SHAPES = {
+  crown: 'M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z',
+  trophy: 'M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 20h8',
+  pad: 'M7 8h10a5 5 0 0 1 4 8c-1 2-3 2-5-1H8c-2 3-4 3-5 1a5 5 0 0 1 4-8zM7 10v4M5 12h4M16 11h.01M18 13h.01',
+};
+
+// Faint decoration behind the landing page only.
+function Floats() {
+  return (
+    <div className="lp-floats" aria-hidden="true">
+      {['crown', 'pad', 'trophy', 'crown', 'pad', 'trophy'].map((name, i) => (
+        <svg key={i} viewBox="0 0 24 24"><path d={SHAPES[name]} /></svg>
+      ))}
+    </div>
+  );
+}
+
 export default function Landing({ loading, error, user, ownedSession, onJoinInvite, onOpenStudio, onAuthChanged }) {
   const [input, setInput] = useState('');
   const [inputError, setInputError] = useState('');
@@ -18,6 +35,7 @@ export default function Landing({ loading, error, user, ownedSession, onJoinInvi
 
   return (
     <main className="lp">
+      <Floats />
       <img src="/logo-mark.svg" alt="" className="lp-brandmark" />
       <p className="lp-brandname">{APP_NAME}</p>
       <h1>Follow your tournament</h1>

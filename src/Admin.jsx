@@ -1652,6 +1652,7 @@ export default function Admin() {
 
   return (
     <main className="admin-shell">
+      {hasTournament && (
       <section className="admin-card" style={{ borderRadius: 10 }}>
         <div className="admin-card-head">
           <h2>Admin Workspace</h2>
@@ -1688,6 +1689,7 @@ export default function Admin() {
         </div>
         )}
       </section>
+      )}
 
       {!sessionsLoaded && <section className="admin-card"><TkLoader label="Loading your tournament…" /></section>}
       {loadError && (
@@ -1708,7 +1710,7 @@ export default function Admin() {
               <div data-tour="setup-name"><input
                 type="text"
                 className="admin-input"
-                placeholder="New tournament name (e.g. Winter Cup 2026)"
+                placeholder="Name, e.g. Winter Cup"
                 value={newTourneyName}
                 onChange={e => setNewTourneyName(e.target.value)}
               /></div>
@@ -1723,7 +1725,7 @@ export default function Admin() {
                     { value: "league", label: "League only", badge: "LG" },
                     { value: "league_ko", label: "League + Knockout stage", badge: "LK" },
                     { value: "knockout", label: "Knockout only", badge: "KO" },
-                    { value: "groups_teams", label: "Team groups + Knockout (groups never play each other)", badge: "TG" },
+                    { value: "groups_teams", label: "Team groups + Knockout", badge: "TG" },
                     { value: "groups_classic", label: "Classic group draw + Knockout", badge: "GR" },
                   ]}
                 />
@@ -1733,13 +1735,13 @@ export default function Admin() {
               </div>
               {(newStyle === "league" || newStyle === "league_ko") && (
                 <div data-tour="setup-replays" style={{ marginTop: 10 }}>
-                  <label className="admin-label">League Replays (1x, 2x, or 3x)</label>
+                  <label className="admin-label">How often players meet</label>
                   <AdminPillSelect
                     value={modReplays}
                     onChange={val => setModReplays(Number(val))}
                     placeholder="Select replays"
                     menuZIndex={138}
-                    options={[1, 2, 3].map(n => ({ value: n, label: `${n}x Replays`, badge: `${n}X` }))}
+                    options={[1, 2, 3].map(n => ({ value: n, label: ["Play each other once", "Play each other twice", "Play each other 3 times"][n - 1], badge: `${n}X` }))}
                   />
                 </div>
               )}
@@ -2356,7 +2358,7 @@ export default function Admin() {
           <span className="admin-side-tag">{replayCount}X</span>
         </div>
         <p className="muted">Choose how many times teams play each other (1, 2, or 3 times) to generate randomized matchdays tailored to that replay count.</p>
-        <label className="admin-label">Team Replays (1, 2, or 3 Games)</label>
+        <label className="admin-label">How often teams meet</label>
         <AdminPillSelect
           value={replayCount}
           onChange={val => { const v = Number(val); setReplayCount(v); setLegs(v); }}

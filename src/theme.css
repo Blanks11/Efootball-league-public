@@ -21,24 +21,24 @@ main.hub-pick button.hub-pick-btn{background:#ffd21f;color:#0b1b4d;padding:13px;
 .zone-tag-g,.zone-tag-r{border-radius:999px!important}
 
 /* v7 */
-html[data-theme="light"] .admin-shell [style*="rgb(249, 250, 251)"]{color:#06066b!important;border-color:rgba(6,6,107,.25)!important}
+html[data-theme="light"] .admin-shell [style*="rgb(249, 250, 251)"]{color:#17181c!important;border-color:rgba(23,24,28,.25)!important}
 html[data-theme="light"] body{background:#dde0e9!important}
-html[data-theme="light"] .section-card{background:#dde0e9!important;border:1px solid rgba(6,6,107,.14)!important;box-shadow:0 8px 24px rgba(6,6,107,.08)!important}
-html[data-theme="light"] .card-header{background:#06066b;border-bottom:4px solid #ffd21f;border-radius:18px;padding:12px 16px}
+html[data-theme="light"] .section-card{background:#dde0e9!important;border:1px solid rgba(23,24,28,.14)!important;box-shadow:0 8px 24px rgba(23,24,28,.08)!important}
+html[data-theme="light"] .card-header{background:#17181c;border-bottom:4px solid #ffd21f;border-radius:18px;padding:12px 16px}
 html[data-theme="light"] .card-header :not(button):not(button *){color:#fff!important}
-html[data-theme="light"] .card-header button{background:#ffd21f!important;color:#06066b!important;border:0!important}
-html[data-theme="light"] .section-card thead th,html[data-theme="light"] .section-card thead th.sticky-col{background:#06066b!important;color:#fff!important}
+html[data-theme="light"] .card-header button{background:#ffd21f!important;color:#17181c!important;border:0!important}
+html[data-theme="light"] .section-card thead th,html[data-theme="light"] .section-card thead th.sticky-col{background:#17181c!important;color:#fff!important}
 html[data-theme="light"] .section-card tbody tr.ct-leader-row td{background:#f3e49a!important}
-html[data-theme="light"] :is(input,select,textarea){background:#dde0e9!important;color:#06066b!important;border:2px solid rgba(6,6,107,.25)!important;border-radius:14px!important}
-html[data-theme="light"] :is(input,textarea)::placeholder{color:rgba(6,6,107,.5)!important}
-html[data-theme="light"] .hub-pick-logo{box-sizing:border-box;width:140px;height:140px;max-width:55vw;max-height:55vw;padding:26px;object-fit:contain;background:#06066b;border-radius:50%;border:5px solid #ffd21f}
-html[data-theme="light"] .hub-card{background:#dde0e9;border:1px solid rgba(6,6,107,.14);border-top:6px solid #ffd21f}
-html[data-theme="light"] .hub-line{background:#cfd3df;color:#06066b}
-html[data-theme="light"] .hub-line>b{background:#ffd21f;color:#06066b;border-radius:999px;padding:2px 0}
-html[data-theme="light"] main.hub-pick button.hub-pick-btn{background:#06066b!important}
+html[data-theme="light"] :is(input,select,textarea){background:#dde0e9!important;color:#17181c!important;border:2px solid rgba(23,24,28,.25)!important;border-radius:14px!important}
+html[data-theme="light"] :is(input,textarea)::placeholder{color:rgba(23,24,28,.5)!important}
+html[data-theme="light"] .hub-pick-logo{box-sizing:border-box;width:140px;height:140px;max-width:55vw;max-height:55vw;padding:26px;object-fit:contain;background:#17181c;border-radius:50%;border:5px solid #ffd21f}
+html[data-theme="light"] .hub-card{background:#dde0e9;border:1px solid rgba(23,24,28,.14);border-top:6px solid #ffd21f}
+html[data-theme="light"] .hub-line{background:#cfd3df;color:#17181c}
+html[data-theme="light"] .hub-line>b{background:#ffd21f;color:#17181c;border-radius:999px;padding:2px 0}
+html[data-theme="light"] main.hub-pick button.hub-pick-btn{background:#17181c!important}
 html[data-theme="light"] main.hub-pick button.hub-pick-btn *{color:#fff!important;opacity:1}
-html[data-theme="light"] .admin-shell .admin-card button.alt.admin-tile{background:#dde0e9!important;border:1px solid rgba(6,6,107,.25)!important;border-left:6px solid #ffd21f!important}
-html[data-theme="light"] .admin-shell button.admin-tile :is(strong,span){color:#06066b!important;-webkit-text-fill-color:#06066b!important}
+html[data-theme="light"] .admin-shell .admin-card button.alt.admin-tile{background:#dde0e9!important;border:1px solid rgba(23,24,28,.25)!important;border-left:6px solid #ffd21f!important}
+html[data-theme="light"] .admin-shell button.admin-tile :is(strong,span){color:#17181c!important;-webkit-text-fill-color:#17181c!important}
 html[data-theme="light"] .admin-shell .admin-card button.alt.admin-tile.is-danger{border-left-color:#dc2626!important}
 
 html[data-theme="light"] body{background:#c7cbd7!important}
@@ -54,14 +54,14 @@ html[data-theme] #root .zone-tag-g.ct-crown-badge{background:none!important;bord
 .efh-install-pill>span{display:none}
 .efh-install-icon{width:26px!important;height:26px!important}
 html[data-theme="light"] :is(input,select,textarea){background:#e7e9f0!important}
-html[data-theme="light"] #root .fixture-slide-item{background-color:#f7ecb4!important;border-color:rgba(6,6,107,.3)!important}
+html[data-theme="light"] #root .fixture-slide-item{background-color:#f7ecb4!important;border-color:rgba(23,24,28,.3)!important}
 html[data-theme="light"] #root .fixture-md-chip{background-color:#f3e49a!important}
 html[data-theme="light"] #root .hero-extended:not(.hero-logo-center){background-color:#f7ecb4!important}
 html[data-theme="light"] #root .ticker-bar{background-color:#cfd3df!important}
-html[data-theme="light"] #root .zone-tag-g.qual-tag{background:#f3e49a!important;color:#06066b!important;border:1px solid rgba(6,6,107,.3)!important}
+html[data-theme="light"] #root .zone-tag-g.qual-tag{background:#f3e49a!important;color:#17181c!important;border:1px solid rgba(23,24,28,.3)!important}
 
 /* v13 */
-#root .crest-fallback{background:#06066b;color:#ffd21f;font-size:9px;letter-spacing:.02em;border:1px solid rgba(255,210,31,.55)}
+#root .crest-fallback{background:#17181c;color:#ffd21f;font-size:9px;letter-spacing:.02em;border:1px solid rgba(255,210,31,.55)}
 
 /* The header now owns theme switching; retain the hidden legacy control for compatibility. */
 .theme-toggle{display:none!important}

@@ -255,3 +255,30 @@ html #root#root#root .lp-mark{width:100%!important;height:100%!important;object-
 /* Notice banner: red and charcoal instead of the old navy and yellow. */
 html #root#root#root .efh-ann .efh-ann-head{background:#d71f2d!important;color:#fff!important}
 html #root#root#root .efh-ann .efh-ann-head .admin-announcement-badge{background:none!important;border:0!important;color:#fff!important}
+
+/* Dropdown menus: flat rows with a simple highlight */
+html #root#root#root .admin-shell .fx-menu button.fx-option{border:0!important;border-radius:8px!important;box-shadow:none!important;background:transparent!important;clip-path:none!important}
+html #root#root#root .admin-shell .fx-menu button.fx-option::before,html #root#root#root .admin-shell .fx-menu button.fx-option::after{display:none!important}
+html #root#root#root .admin-shell .fx-menu button.fx-option.is-selected{background:rgba(215,31,45,.14)!important}
+
+/* Light theme: neutral borders and text, readable brand name */
+html[data-theme="light"]{--border:#c6c8ce!important;--muted:#4b4e56!important}
+html[data-theme="light"] #root .lp{--border:#c6c8ce;--muted:#4b4e56;color:#17181c}
+html[data-theme="light"] #root .lp .lp-steps,html[data-theme="light"] #root .lp .lp-steps li{color:#4b4e56!important}
+html[data-theme="light"] #root .lp .lp-steps b{color:#17181c!important}
+html[data-theme="light"] #root .lp .lp-card{border-color:#c6c8ce}
+html[data-theme="light"] #root .lp .lp-join{border-top-color:#d81f2f}
+html[data-theme="light"] #root .lp .lp-brandname{background-image:linear-gradient(90deg,#d81f2f 0 33.3%,#17181c 33.3%);filter:none}
+
+/* Floating shapes behind the landing page */
+.lp{position:relative;isolation:isolate}
+.lp-floats{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.lp-floats svg{position:absolute;width:34px;height:34px;fill:none;stroke:#c8920a;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.22;animation:lp-float 9s ease-in-out infinite alternate}
+.lp-floats svg:nth-child(1){top:3%;left:6%}
+.lp-floats svg:nth-child(2){top:8%;right:7%;animation-delay:-3s}
+.lp-floats svg:nth-child(3){top:15%;left:13%;animation-delay:-6s}
+.lp-floats svg:nth-child(4){top:68%;right:4%;animation-delay:-2s}
+.lp-floats svg:nth-child(5){top:82%;left:72%;animation-delay:-5s}
+.lp-floats svg:nth-child(6){bottom:2%;left:5%;animation-delay:-7s}
+@keyframes lp-float{from{transform:translateY(-10px) rotate(-8deg)}to{transform:translateY(12px) rotate(9deg)}}
+@media (prefers-reduced-motion:reduce){.lp-floats{display:none}}

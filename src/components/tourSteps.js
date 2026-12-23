@@ -4,7 +4,7 @@ export const TOURS = {
   setup: { title: 'Set up your tournament', steps: [
     s('setup-name', 'Name it', 'This is what your players and viewers will see.'),
     s('setup-style', 'Pick a style', 'League: one table. League + Knockout: the table, then the best go to a bracket. Knockout: lose and you are out. Team groups or group draw: groups first, then a bracket.'),
-    s('setup-replays', 'How often they meet', '1x: each pair plays once. 2x: twice, like home and away. 3x: three times.'),
+    s('setup-replays', 'How often they meet', 'Once: each pair plays one match. Twice: like home and away. Or three times.'),
     s('setup-create', 'Create it', 'Tap here when you are happy. You add players next.'),
   ] },
   page: { title: 'Welcome to your tournament', steps: [
