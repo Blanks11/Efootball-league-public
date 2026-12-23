@@ -1,3 +1,4 @@
+import Busy from './components/Busy.jsx'
 import TkLoader from './components/TkLoader.jsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from './supabase.js'
@@ -581,6 +582,7 @@ export default function Admin() {
 
   async function update(values, done) {
     setBusy(true)
+    setMsg('Saving...')
     try {
       if (match.stage === 'league') {
         const { error } = await supabase.from('matches').update(values).eq('id', match.id)
@@ -723,6 +725,7 @@ export default function Admin() {
     let path = match.screenshot_path
     if (file) {
       setBusy(true)
+      setMsg('Uploading screenshot...')
       path = `${match.id}-${Date.now()}`
       const { error } = await supabase.storage.from('screenshots').upload(path, file)
       if (error) { setBusy(false); return setMsg(error.message) }
@@ -872,7 +875,14 @@ export default function Admin() {
       })
   }
 
-  async function handleParseEntrantsWithAi() {
+  const [aiLeft, setAiLeft] = useState(null)
+  async function refreshAiLeft() {
+    const { data, error } = await supabase.rpc('ai_quota_left')
+    if (!error) setAiLeft(data)
+  }
+  useEffect(() => { refreshAiLeft() }, [])
+
+  async function handleParse(useAi) {
     if (!entrantRawText.trim()) return setEntrantMsg("Paste entrant sign-ups first.")
     if (activeSessionFormat === "groups_teams" && sessionGroups.length === 0) return setEntrantMsg("Save the teams first (box above), then parse players.")
     const split = activeSessionFormat === "groups_teams" ? splitTeamHeadings(entrantRawText) : { text: entrantRawText, lines: [] }
@@ -884,13 +894,24 @@ export default function Admin() {
       const hit = split.lines.find(l => l.text.toLowerCase().includes(n))
       return hit ? hit.groupId : ""
     }
-    setEntrantBusy(true)
-    setEntrantMsg("Parsing entrants...")
+    if (!useAi) {
+      const localRows = parseEntrantsLocally(textToParse).map((r, i) => ({ ...r, group_id: split.lines[i]?.groupId || "" }))
+      setParsedEntrants(localRows)
+      return setEntrantMsg(`Normal parser: ${localRows.length} entrants. Check names, clubs & crest URLs before adding.`)
+    }
+    setEntrantBusy("ai")
+    setEntrantMsg("AI is analysing your list...")
     try {
-      const { data, error } = await supabase.functions.invoke("parse-entrants", {
-        body: { text: textToParse },
-      })
-      if (!error && Array.isArray(data?.entrants) && data.entrants.length > 0) {
+      const call = () => supabase.functions.invoke("parse-entrants", { body: { text: textToParse } })
+      let { data, error } = await call()
+      // One more try if the AI service hiccups
+      if (error && error.context?.status >= 500) ({ data, error } = await call())
+      if (error) {
+        if (error.context?.status === 429) setAiLeft(0)
+        const body = await error.context?.json?.().catch(() => null)
+        throw new Error(body?.error || body?.message || error.message)
+      }
+      if (!data?.entrants?.length) throw new Error("The AI found no entrants.")
         setParsedEntrants(
           data.entrants.map((item, i) => ({
             id: `ai-${Date.now()}-${i}`,
@@ -901,17 +922,11 @@ export default function Admin() {
           })).filter(x => x.name)
         )
         setEntrantMsg(`AI parsed ${data.entrants.length} entrants. Review & add to tournament.`)
-      } else {
-        const localRows = parseEntrantsLocally(textToParse).map((r, i) => ({ ...r, group_id: split.lines[i]?.groupId || "" }))
-        setParsedEntrants(localRows)
-        setEntrantMsg(`Parsed ${localRows.length} entrants. Check names, clubs & crest URLs before adding.`)
-      }
-    } catch {
-      const localRows = parseEntrantsLocally(textToParse).map((r, i) => ({ ...r, group_id: split.lines[i]?.groupId || "" }))
-      setParsedEntrants(localRows)
-      setEntrantMsg(`Parsed ${localRows.length} entrants locally. Review & add to tournament.`)
+    } catch (e) {
+      setEntrantMsg(`AI parser failed: ${e.message}`)
     } finally {
       setEntrantBusy(false)
+      refreshAiLeft()
     }
   }
 
@@ -924,6 +939,7 @@ export default function Admin() {
       if (missing.length > 0) return setEntrantMsg(`${missing.length} player(s) have no team. Pick a team for each red row.`)
     }
     setEntrantBusy(true)
+    setEntrantMsg("Adding entrants...")
     try {
       if (!activeSessionId) throw new Error("Select a tournament session first.")
       const exist = await supabase.from("players").select("name,seat").eq("session_id", activeSessionId)
@@ -1626,7 +1642,7 @@ export default function Admin() {
           <label className="admin-label">Password</label>
           <input type="password" placeholder="Password" value={password} onChange={e => setPassword(e.target.value)} />
           <button type="button" className="admin-btn-primary" onClick={login} style={{ marginTop: 12 }}>Log in</button>
-          {msg && <p className="warn" style={{ marginTop: 10 }}>{msg}</p>}
+          {msg && <p className="warn" style={{ marginTop: 10 }}>{/(\.\.\.|…)$/.test(msg) && <Busy />}{msg}</p>}
         </section>
       </main>
     );
@@ -1835,7 +1851,7 @@ export default function Admin() {
                   Create My Tournament
                 </button>
               </div>
-              {sessionMsg && <p className="warn" style={{ marginTop: 10 }}>{sessionMsg}</p>}
+              {sessionMsg && <p className="warn" style={{ marginTop: 10 }}>{/(\.\.\.|…)$/.test(sessionMsg) && <Busy />}{sessionMsg}</p>}
             </div>
           </section>
         </>
@@ -1927,7 +1943,7 @@ export default function Admin() {
                     Export Matches (CSV)
                   </button>
                 </div>
-          {sessionMsg && <p className="warn" style={{ marginTop: 10 }}>{sessionMsg}</p>}
+          {sessionMsg && <p className="warn" style={{ marginTop: 10 }}>{/(\.\.\.|…)$/.test(sessionMsg) && <Busy />}{sessionMsg}</p>}
         </section>
       )}
 
@@ -2005,7 +2021,7 @@ export default function Admin() {
         <h2>Enter or Fix Results</h2>
         <label className="admin-label">Upload the match screenshot</label>
         <input data-tour="results-shot" key={shotKey} type="file" accept="image/*" disabled={busy} onChange={e => readShot(e.target.files[0])} />
-        {msg && <p className="warn">{msg}</p>}
+        {msg && <p className="warn">{/(\.\.\.|…)$/.test(msg) && <Busy />}{msg}</p>}
         {read && <p>Screenshot shows {read.left.name} {read.left.score} : {read.right.score} {read.right.name}</p>}
         {read && !read.full_time && <p className="warn">This may not be a full time screen.</p>}
 
@@ -2135,7 +2151,7 @@ export default function Admin() {
                 Swap sides
               </button>
               <button type="button" className="admin-btn-primary" disabled={busy} onClick={save}>
-                {busy ? 'Saving...' : 'Save result'}
+                {busy ? <><Busy /> Saving...</> : 'Save result'}
               </button>
               {match.status === 'played' && (
                 <button type="button" className="alt admin-btn-danger" onClick={clearResult}>
@@ -2184,7 +2200,7 @@ export default function Admin() {
                 {sessionGroups.length === 0 ? (activeSessionFormat === "groups_teams" ? "Save teams" : "Save groups") : "Update names"}
               </button>
             </div>
-            {teamMsg && <p className="warn" style={{ margin: 0 }}>{teamMsg}</p>}
+            {teamMsg && <p className="warn" style={{ margin: 0 }}>{/(\.\.\.|…)$/.test(teamMsg) && <Busy />}{teamMsg}</p>}
             <strong style={{ marginTop: 4 }}>Step 2: Paste players</strong>
           </div>
         )}
@@ -2196,8 +2212,11 @@ export default function Admin() {
           onChange={e => setEntrantRawText(e.target.value)}
         />
         <div className="admin-btn-row" style={{ marginTop: 10 }}>
-          <button data-tour="players-parse" type="button" className="admin-btn-primary" disabled={entrantBusy} onClick={handleParseEntrantsWithAi}>
-            Parse Entrants
+          <button data-tour="players-parse" type="button" className="admin-btn-primary" disabled={!!entrantBusy || aiLeft === 0} style={aiLeft === 0 ? { opacity: 0.4 } : undefined} onClick={() => handleParse(true)}>
+            {entrantBusy === "ai" ? <><Busy /> Analysing...</> : aiLeft === 0 ? "AI limit reached" : "AI Parser"}
+          </button>
+          <button type="button" className="alt admin-btn-secondary" disabled={!!entrantBusy} onClick={() => handleParse(false)}>
+            Normal Parser
           </button>
           {parsedEntrants.length > 0 && (
             <button type="button" className="admin-btn-primary" disabled={entrantBusy} onClick={handleAddParsedEntrants}>
@@ -2302,7 +2321,7 @@ export default function Admin() {
             ))}
           </div>
         )}
-        {entrantMsg && <p className="warn" style={{ marginTop: 10 }}>{entrantMsg}</p>}
+        {entrantMsg && <p className="warn" style={{ marginTop: 10 }}>{/(\.\.\.|…)$/.test(entrantMsg) && <Busy />}{entrantMsg}</p>}
         <CrestFixer players={players} sessionId={activeSessionId} presets={CLUB_CREST_PRESETS} onSaved={() => load(activeSessionId)} />
       </section>
       </AdminPopup>
@@ -2350,7 +2369,7 @@ export default function Admin() {
             Generate Randomized Matchdays
           </button>
         </div>
-        {fixMsg && <p className="warn">{fixMsg}</p>}
+        {fixMsg && <p className="warn">{/(\.\.\.|…)$/.test(fixMsg) && <Busy />}{fixMsg}</p>}
       </section>
       </AdminPopup>
 
@@ -2429,7 +2448,7 @@ export default function Admin() {
             )}
           </div>
         )}
-        {koMsg && <p className="warn" style={{ marginTop: 10 }}>{koMsg}</p>}
+        {koMsg && <p className="warn" style={{ marginTop: 10 }}>{/(\.\.\.|…)$/.test(koMsg) && <Busy />}{koMsg}</p>}
 
         {knockoutRounds(matches).map(({ key, ties }) => (
           <div key={key} style={{ display: "grid", gap: 8, marginTop: 14 }}>
@@ -2489,7 +2508,7 @@ export default function Admin() {
         {renderRatingsSide('home', 'Home', homeTeamName, setHomeTeamName, homeCustomTeam, homeFiles, setHomeFiles, homeRows)}
         {renderRatingsSide('away', 'Away', awayTeamName, setAwayTeamName, awayCustomTeam, awayFiles, setAwayFiles, awayRows)}
 
-        {ratingMsg && <p className="warn" style={{ marginTop: 10 }}>{ratingMsg}</p>}
+        {ratingMsg && <p className="warn" style={{ marginTop: 10 }}>{/(\.\.\.|…)$/.test(ratingMsg) && <Busy />}{ratingMsg}</p>}
       </section>
       </AdminPopup>
 
@@ -2539,7 +2558,7 @@ export default function Admin() {
             Wipe Tournament Session
           </button>
         </div>
-        {wipeMsg && <p className="warn" style={{ marginTop: 10 }}>{wipeMsg}</p>}
+        {wipeMsg && <p className="warn" style={{ marginTop: 10 }}>{/(\.\.\.|…)$/.test(wipeMsg) && <Busy />}{wipeMsg}</p>}
       </section>
       </AdminPopup>
 

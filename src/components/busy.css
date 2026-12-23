@@ -1,0 +1,9 @@
+.tk-mini{display:inline-block;vertical-align:middle;margin-right:8px}
+.tk-mini .tk-loader{display:block;padding:0}
+.tk-mini .tk-loader p{display:none}
+.tk-mini .tk-stage{zoom:.2;padding:0}
+.tk-mini .tk-bar1{--d:-.7s}
+.tk-mini .tk-bar2{--d:-.55s}
+.tk-mini .tk-bar3{--d:-.4s}
+.tk-mini :is(.tk-bar,.tk-bar i,.tk-bar b,.tk-bar u::after){animation-duration:1.8s}
+.tk-mini .tk-bar b{box-shadow:0 0 0 5px #8b909c}
