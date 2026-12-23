@@ -42,6 +42,7 @@ export default function Landing({ loading, error, user, ownedSession, onJoinInvi
           <li><b>Enter results.</b> Visitors can follow along but can’t edit.</li>
         </ol>
       </section>
+      <p className="lp-legal"><a href="/privacy.html">Privacy policy</a><a href="/terms.html">Terms of service</a></p>
     </main>
   );
 }

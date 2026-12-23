@@ -68,3 +68,5 @@ html #root#root#root .spin{border-radius:50%!important}
 .lp-theme-ico{display:grid;place-items:center;animation:lp-theme-in .5s cubic-bezier(.3,1.4,.5,1)}
 @keyframes lp-theme-in{from{opacity:0;transform:rotate(-120deg) scale(.3)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.lp-theme-ico{animation:none}}
+.lp .lp-legal{display:flex;justify-content:center;gap:20px;margin:0;font-size:13px}
+.lp .lp-legal a{color:inherit;text-decoration:underline}
