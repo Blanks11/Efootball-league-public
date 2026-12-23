@@ -1526,7 +1526,7 @@ export default function Admin() {
           <span className="admin-side-tag">{side.toUpperCase()}</span>
         </div>
 
-        <label className="admin-label">Pick {label} Team from Tournament Players</label>
+        <label data-tour={`ratings-team-${side}`} className="admin-label">Pick {label} Team from Tournament Players</label>
         <AdminPillSelect
           value={selectValue}
           onChange={val => setTeamFromPicker(side, val)}
@@ -1549,7 +1549,7 @@ export default function Admin() {
           />
         )}
 
-        <label className="admin-label">Upload {label} Ratings Screenshots (up to {MAX_RATING_PHOTOS} photos)</label>
+        <label data-tour={`ratings-photos-${side}`} className="admin-label">Upload {label} Ratings Screenshots (up to {MAX_RATING_PHOTOS} photos)</label>
         <div className="admin-file-box">
           <input
             type="file"
@@ -1569,6 +1569,7 @@ export default function Admin() {
           <button
             type="button"
             className="admin-btn-primary"
+            data-tour={`ratings-read-${side}`}
             disabled={!filesVal.length || !!ratingBusy}
             onClick={() => extractSideRatings(side)}
           >
@@ -2147,7 +2148,7 @@ export default function Admin() {
               <button type="button" className="alt admin-btn-secondary" onClick={swap}>
                 Swap sides
               </button>
-              <button type="button" className="admin-btn-primary" disabled={busy} onClick={save}>
+              <button type="button" className="admin-btn-primary" disabled={busy} data-tour="results-save" onClick={save}>
                 {busy ? <><Busy /> Saving...</> : 'Save result'}
               </button>
               {match.status === 'played' && (
@@ -2212,7 +2213,7 @@ export default function Admin() {
           <button data-tour="players-parse" type="button" className="admin-btn-primary" disabled={!!entrantBusy || aiLeft === 0} style={aiLeft === 0 ? { opacity: 0.4 } : undefined} onClick={() => handleParse(true)}>
             {entrantBusy === "ai" ? <><Busy /> Analysing...</> : aiLeft === 0 ? "AI limit reached" : "AI Parser"}
           </button>
-          <button type="button" className="alt admin-btn-secondary" disabled={!!entrantBusy} onClick={() => handleParse(false)}>
+          <button type="button" className="alt admin-btn-secondary" data-tour="players-normal" disabled={!!entrantBusy} onClick={() => handleParse(false)}>
             Normal Parser
           </button>
           {parsedEntrants.length > 0 && (
@@ -2486,7 +2487,7 @@ export default function Admin() {
           Pick a fixture or choose Home and Away teams from the tournament player list, then upload up to {MAX_RATING_PHOTOS} ratings screenshots per side.
         </p>
 
-        <label className="admin-label">Link to Match Fixture (Optional)</label>
+        <label data-tour="ratings-fixture" className="admin-label">Link to Match Fixture (Optional)</label>
         <AdminPillSelect
           value={ratingMatchId}
           onChange={val => pickRatingMatch(val)}

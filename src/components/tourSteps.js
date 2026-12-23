@@ -13,8 +13,9 @@ export const TOURS = {
     s('tab-announcements', 'Announcements', 'Post a message that your viewers will see.'),
   ] },
   entrants: { title: 'Adding players', steps: [
-    s('players-input', 'Enter your players', 'Type or paste your list of players here.'),
-    s('players-parse', 'Read the list', 'Tap this to turn your text into players. Check them, then confirm with the add button that appears.'),
+    s('players-input', 'Paste your sign-ups', 'Put one player per line, with their club if they chose one. Messy chat messages are fine for the AI.'),
+    s('players-parse', 'AI Parser', 'Reads messy text and picks out names and clubs. It has a daily limit and dims when used up.'),
+    s('players-normal', 'Normal Parser', 'No AI and no limit. Best for a tidy list. Whichever you use, check the names, then tap the add button that appears.'),
   ] },
   groups: { title: 'Drawing teams or groups', steps: [
     s('groups-area', 'Draw and arrange', 'Run the draw here and move players if needed. Save before making fixtures.'),
@@ -23,13 +24,17 @@ export const TOURS = {
     s('fixtures-area', 'Set up matches', 'Choose how many times players meet, if asked, then generate the matches.'),
   ] },
   results: { title: 'Entering results', steps: [
-    s('results-shot', 'Use a screenshot', 'Upload a full-time screenshot to have the score read for you, or enter it by hand.'),
-    s('results-pick', 'Pick the match', 'Choose the fixture, check the score and statistics, then save.'),
+    s('results-shot', '1. Upload the screenshot', 'Choose the full-time match stats screen. Wait while the AI reads the score and stats.'),
+    s('results-pick', '2. Check the match', 'Make sure the right fixture is chosen. Correct the score or stats if needed. No screenshot? Type them in.'),
+    s('results-save', '3. Save the result', 'Tap Save result. The tables update from it.'),
   ] },
   knockout: { title: 'Knockout bracket', steps: [
     s('knockout-area', 'Build the bracket', 'Create the bracket once your entrants or qualifiers are ready. Tap a match to enter its result.'),
   ] },
   ratings: { title: 'Player ratings', steps: [
-    s('ratings-area', 'Upload ratings', 'Add the home and away rating screenshots, check the names and numbers, then save.'),
+    s('ratings-fixture', '1. Link the match', 'Optional, but choose the fixture these ratings belong to.'),
+    s('ratings-team-home', '2. Pick the home team', 'Choose whose ratings you are uploading.'),
+    s('ratings-photos-home', '3. Add screenshots', 'Choose the player ratings screens for this team, including substitutes.'),
+    s('ratings-read-home', '4. Read the ratings', 'Tap Read and wait. Check every name and number, then tap the Save button that appears. Repeat for the away team.'),
   ] },
 };
