@@ -1,0 +1,18 @@
+.tk-loader{display:grid;justify-items:center;gap:8px;padding:24px 0}
+.tk-loader p{margin:0;font-size:14px;opacity:.75}
+.tk-stage{width:220px;height:180px;background:#17181c;border-radius:40px;perspective:460px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:9px}
+.tk-bar{position:relative;transform-style:preserve-3d;animation:tk-turn 4.6s var(--d) cubic-bezier(.45,0,.55,1) infinite both}
+/* Fade the faces, not the bar: opacity on the bar would flatten the 3D turn */
+.tk-bar i,.tk-bar b{position:absolute;inset:0;border-radius:99px;background:var(--e);animation:tk-fade 4.6s var(--d) ease-in-out infinite both}
+.tk-bar b{background:var(--f);transform:translateZ(6px);display:flex;align-items:center;gap:8px;padding:0 4px;font:700 11px sans-serif}
+.tk-bar em{font-style:normal;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:var(--t)}
+.tk-bar u{position:relative;height:4px;width:52%;border-radius:9px;overflow:hidden;text-decoration:none}
+.tk-bar u::before,.tk-bar u::after{content:"";position:absolute;inset:0;background:var(--l);opacity:.3}
+.tk-bar u::after{opacity:1;transform-origin:left;animation:tk-fill 4.6s var(--d) linear infinite both}
+.tk-bar1{--d:0s;width:136px;height:26px;--e:#8e101c;--f:#d81f2f;--c:#ffc83d;--t:#17181c;--l:#fff}
+.tk-bar2{--d:.25s;width:114px;height:23px;--e:#8b909c;--f:#fff;--c:#17181c;--t:#fff;--l:#17181c}
+.tk-bar3{--d:.5s;width:94px;height:21px;--e:#565a66;--f:#8b909c;--c:#17181c;--t:#fff;--l:#17181c}
+@keyframes tk-turn{0%{transform:rotateY(-90deg) rotateX(12deg)}34%,52%{transform:rotateY(0deg) rotateX(12deg)}88%,100%{transform:rotateY(90deg) rotateX(12deg)}}
+@keyframes tk-fade{0%{opacity:0}26%,52%{opacity:1}86%,100%{opacity:0}}
+@keyframes tk-fill{0%{transform:scaleX(0)}52%,99%{transform:scaleX(1)}100%{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.tk-bar,.tk-bar i,.tk-bar b,.tk-bar u::after{animation:none}.tk-bar{transform:rotateX(12deg)}}

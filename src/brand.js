@@ -1,1 +1,1 @@
-export const APP_NAME = 'eFootball Tables Hub';
+export const APP_NAME = 'TableKings';

@@ -1,6 +1,6 @@
 {
-  "name": "eFootball Tables Hub",
-  "short_name": "eFootball Tables Hub",
+  "name": "TableKings",
+  "short_name": "TableKings",
   "description": "Live standings, matchday fixtures, player stats, and admin hub.",
   "start_url": "/",
   "scope": "/",

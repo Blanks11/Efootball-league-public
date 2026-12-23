@@ -1,3 +1,4 @@
+import TkLoader from './components/TkLoader.jsx'
 import { APP_NAME } from './brand.js'
 import React, { useEffect, useMemo, useState, useRef } from "react"
 import { supabase } from './supabase.js'
@@ -1426,7 +1427,7 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
         </div>
       )}
 
-      {loading && <div className="section-card"><p className="muted"><span className="spin" /> Loading tournament data…</p></div>}
+      {loading && <div className="section-card"><TkLoader label="Loading tournament data…" /></div>}
       {err && <div className="section-card"><p>{err}</p></div>}
 
       {!loading && !err && (

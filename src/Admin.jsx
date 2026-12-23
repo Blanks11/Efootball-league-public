@@ -1,3 +1,4 @@
+import TkLoader from './components/TkLoader.jsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from './supabase.js'
 import {
@@ -1670,7 +1671,7 @@ export default function Admin() {
         )}
       </section>
 
-      {!sessionsLoaded && <section className="admin-card"><p className="muted">Loading your tournament...</p></section>}
+      {!sessionsLoaded && <section className="admin-card"><TkLoader label="Loading your tournament…" /></section>}
       {loadError && (
         <section className="admin-card">
           <p className="warn">{loadError}</p>

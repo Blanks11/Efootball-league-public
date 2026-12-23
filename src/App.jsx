@@ -1,3 +1,4 @@
+import TkLoader from './components/TkLoader.jsx'
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { supabase } from './supabase';
@@ -121,7 +122,7 @@ export default function App() {
       <ErrorBoundary>
         {loadingAuth ? (
           <div className="mx-auto max-w-6xl px-4 py-10 text-sm text-zinc-400">
-            <span className="spin" /> Loading workspace…
+            <TkLoader label="Loading workspace…" />
           </div>
         ) : mode === 'studio' && user ? (
           <Admin />
