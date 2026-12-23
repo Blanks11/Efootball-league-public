@@ -16,7 +16,7 @@ export default function Landing({ loading, error, user, ownedSession, onJoinInvi
   return (
     <main className="lp">
       <div className="lp-logo"><img src="/hero-logo.png" alt="" className="lp-mark" /></div>
-      <h1>Follow your eFootball tournament</h1>
+      <h1>Follow your tournament</h1>
       <form className="lp-card lp-join lp-form" onSubmit={handleSubmit}>
         <label htmlFor="join-code">Got an invite? Paste the link or code.</label>
         <input id="join-code" className="lp-input" value={input} onChange={(e) => setInput(e.target.value)} placeholder="Invite link or code" autoCapitalize="none" autoCorrect="off" />

@@ -1,6 +1,6 @@
 .tk-loader{display:grid;justify-items:center;gap:8px;padding:24px 0}
 .tk-loader p{margin:0;font-size:14px;opacity:.75}
-.tk-stage{width:220px;height:180px;background:#17181c;border-radius:40px;perspective:460px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:9px}
+.tk-stage{zoom:.45;perspective:460px;display:flex;flex-direction:column;align-items:center;gap:9px;padding:8px 0}
 .tk-bar{position:relative;transform-style:preserve-3d;animation:tk-turn 4.6s var(--d) cubic-bezier(.45,0,.55,1) infinite both}
 /* Fade the faces, not the bar: opacity on the bar would flatten the 3D turn */
 .tk-bar i,.tk-bar b{position:absolute;inset:0;border-radius:99px;background:var(--e);animation:tk-fade 4.6s var(--d) ease-in-out infinite both}
@@ -16,3 +16,9 @@
 @keyframes tk-fade{0%{opacity:0}26%,52%{opacity:1}86%,100%{opacity:0}}
 @keyframes tk-fill{0%{transform:scaleX(0)}52%,99%{transform:scaleX(1)}100%{transform:scaleX(0)}}
 @media (prefers-reduced-motion:reduce){.tk-bar,.tk-bar i,.tk-bar b,.tk-bar u::after{animation:none}.tk-bar{transform:rotateX(12deg)}}
+/* index.css squares everything under #root, so restore the rounding */
+html #root#root#root .tk-stage :is(.tk-bar i,.tk-bar b,.tk-bar u){border-radius:99px!important}
+html #root#root#root .tk-stage .tk-bar em{border-radius:50%!important}
+/* White and grey bars need more contrast without the dark box */
+html[data-theme="light"] .tk-bar2{--e:#777d8c;--f:#c5c9d3}
+html[data-theme="light"] .tk-bar3{--e:#565a66}
