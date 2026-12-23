@@ -42,7 +42,7 @@ export default function HostAndJoinBar({ user, ownedSession, mode, onChangeMode,
   return (
     <header className="lp-bar">
       <button type="button" className="lp-icon" aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'} onClick={toggleTheme}>
-        <NavIcon name={dark ? 'sun' : 'moon'} size={20} />
+        <span key={dark ? 'sun' : 'moon'} className="lp-theme-ico"><NavIcon name={dark ? 'sun' : 'moon'} size={20} /></span>
       </button>
       <button type="button" className="lp-brand" onClick={onHome}>{APP_NAME}</button>
       {user ? (

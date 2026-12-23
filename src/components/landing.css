@@ -59,3 +59,12 @@ html[data-theme="light"] .lp .lp-input::placeholder{color:#5b6170!important}
 .lp .lp-btn .tk-bar3{--d:-.4s}
 .lp .lp-btn :is(.tk-bar,.tk-bar i,.tk-bar b,.tk-bar u::after){animation-duration:1.8s}
 .lp .lp-btn .tk-bar b{box-shadow:0 0 0 5px #fff}
+
+/* Grey edge so the white bar shows on the pale Google button */
+.lp .lp-google .tk-bar b{box-shadow:0 0 0 5px #8b909c}
+/* Any remaining spinner stays circular */
+html #root#root#root .spin{border-radius:50%!important}
+/* Theme icon spins and grows into place */
+.lp-theme-ico{display:grid;place-items:center;animation:lp-theme-in .5s cubic-bezier(.3,1.4,.5,1)}
+@keyframes lp-theme-in{from{opacity:0;transform:rotate(-120deg) scale(.3)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.lp-theme-ico{animation:none}}
