@@ -251,3 +251,7 @@ html #root#root#root .admin-shell .admin-tabs{border-radius:999px!important}
 /* TableKings logo is a square tile, not a circle */
 html #root#root#root .lp-logo{border-radius:22px!important;overflow:hidden}
 html #root#root#root .lp-mark{width:100%!important;height:100%!important;object-fit:cover!important}
+
+/* Notice banner: red and charcoal instead of the old navy and yellow. */
+html #root#root#root .efh-ann .efh-ann-head{background:#d71f2d!important;color:#fff!important}
+html #root#root#root .efh-ann .efh-ann-head .admin-announcement-badge{background:none!important;border:0!important;color:#fff!important}
