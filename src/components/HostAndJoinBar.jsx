@@ -3,6 +3,7 @@ import NavIcon from '../NavIcons';
 import { APP_NAME } from '../brand';
 import { signOutHost } from '../lib/access';
 import './landing.css';
+import AccountMenu from './AccountMenu';
 
 export default function HostAndJoinBar({ user, ownedSession, mode, onChangeMode, onHome, onAuthChanged }) {
   const [busy, setBusy] = useState(false);
@@ -46,9 +47,7 @@ export default function HostAndJoinBar({ user, ownedSession, mode, onChangeMode,
       </button>
       <button type="button" className="lp-brand" onClick={onHome}>{APP_NAME}</button>
       {user ? (
-        <button type="button" className="lp-end" onClick={handleSignOut} disabled={busy}>
-          {busy ? <><span className="spin" /> Signing out…</> : 'Sign out'}
-        </button>
+        <AccountMenu key={user.id} user={user} busy={busy} onSignOut={handleSignOut} />
       ) : (
         <button type="button" className="lp-end" onClick={goToSignIn}>Host sign in</button>
       )}

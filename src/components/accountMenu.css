@@ -1,0 +1,7 @@
+html #root#root#root .lp-bar{position:relative;z-index:60}
+html #root#root#root .acct{position:relative;justify-self:end}
+html #root#root#root .lp-bar .acct button.acct-avatar{width:38px;height:38px;min-height:38px;padding:0;display:grid;place-items:center;overflow:hidden;border-radius:50%!important;border:2px solid rgba(255,255,255,.35)!important;background:#d81f2f!important;color:#fff!important;font-size:14px;font-weight:800}
+html #root#root#root .acct-avatar img{width:100%;height:100%;object-fit:cover}
+html #root#root#root .acct-menu{position:absolute;top:calc(100% + 10px);right:0;min-width:170px;max-width:min(260px,80vw);padding:8px;background:#17181c;border:1px solid rgba(255,255,255,.2);border-radius:14px;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+html #root#root#root .acct-menu p{margin:2px 8px 8px;color:#b9bdc8!important;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html #root#root#root .lp-bar .acct-menu button.acct-out{width:100%;min-height:40px;border-radius:10px!important;background:transparent!important;color:#fff!important}
