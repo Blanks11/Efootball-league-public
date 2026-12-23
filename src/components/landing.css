@@ -46,3 +46,16 @@ html[data-theme="light"] .lp .lp-input::placeholder{color:#5b6170!important}
   -webkit-text-fill-color:transparent!important;
   filter:drop-shadow(1px 0 0 #17181c) drop-shadow(-1px 0 0 #17181c) drop-shadow(0 1px 0 #17181c) drop-shadow(0 -1px 0 #17181c)
 }
+
+/* Smaller logo and name, colours in vertical sections */
+.lp .lp-brandmark{width:84px}
+.lp .lp-brandname{font-size:22px;margin:-14px auto 0;background-image:linear-gradient(90deg,#d81f2f 0 33.3%,#fff 33.3% 66.6%,#8b909c 66.6%)}
+/* Small logo loader inside the Open Tournament button */
+.lp .lp-btn .tk-loader{display:inline-block;padding:0;margin-right:8px;vertical-align:middle}
+.lp .lp-btn .tk-loader p{display:none}
+.lp .lp-btn .tk-stage{zoom:.2;padding:0}
+.lp .lp-btn .tk-bar1{--d:-.7s}
+.lp .lp-btn .tk-bar2{--d:-.55s}
+.lp .lp-btn .tk-bar3{--d:-.4s}
+.lp .lp-btn :is(.tk-bar,.tk-bar i,.tk-bar b,.tk-bar u::after){animation-duration:1.8s}
+.lp .lp-btn .tk-bar b{box-shadow:0 0 0 5px #fff}

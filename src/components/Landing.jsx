@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { extractInviteCode } from '../lib/access';
 import AuthPanel from './AuthPanel';
 import { APP_NAME } from '../brand';
+import TkLoader from './TkLoader';
 
 export default function Landing({ loading, error, user, ownedSession, onJoinInvite, onOpenStudio, onAuthChanged }) {
   const [input, setInput] = useState('');
@@ -22,7 +23,7 @@ export default function Landing({ loading, error, user, ownedSession, onJoinInvi
       <form className="lp-card lp-join lp-form" onSubmit={handleSubmit}>
         <label htmlFor="join-code">Got an invite? Paste the link or code.</label>
         <input id="join-code" className="lp-input" value={input} onChange={(e) => setInput(e.target.value)} placeholder="Invite link or code" autoCapitalize="none" autoCorrect="off" />
-        <button type="submit" className="lp-btn lp-primary" disabled={loading} aria-busy={loading || undefined}>{loading ? <><span className="spin" /> Opening…</> : 'Open Tournament'}</button>
+        <button type="submit" className="lp-btn lp-primary" disabled={loading} aria-busy={loading || undefined}>{loading ? <><TkLoader /> Opening…</> : 'Open Tournament'}</button>
         {(inputError || error) && <p className="lp-error" role="alert">{inputError || error}</p>}
       </form>
       <section id="host" className="lp-card">

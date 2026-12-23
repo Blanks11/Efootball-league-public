@@ -7,6 +7,7 @@ import './themeLight.css'
 import './theme.css'
 import './theme.js'
 import './loading.css'
+import './tabGlide.js'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
