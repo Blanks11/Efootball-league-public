@@ -34,3 +34,6 @@ html[data-theme="light"] .lp .lp-input::placeholder{color:#5b6170!important}
 @media(max-width:390px){.lp-bar{grid-template-columns:40px minmax(0,1fr) auto;gap:6px;padding:10px}.lp-bar .lp-end{padding:0 8px;font-size:12px}.lp-bar .lp-brand{font-size:13px}}
 
 .lp-bar{padding-top:8px;padding-bottom:8px}
+
+.lp .lp-brandmark{display:block;width:150px;height:auto;margin:0 auto}
+.lp .lp-brandname{margin:-6px 0 0;text-align:center;font-family:'Barlow Condensed',sans-serif;font-size:36px;font-weight:800;line-height:1}

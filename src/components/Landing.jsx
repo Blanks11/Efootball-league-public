@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { extractInviteCode } from '../lib/access';
 import AuthPanel from './AuthPanel';
+import { APP_NAME } from '../brand';
 
 export default function Landing({ loading, error, user, ownedSession, onJoinInvite, onOpenStudio, onAuthChanged }) {
   const [input, setInput] = useState('');
@@ -15,7 +16,8 @@ export default function Landing({ loading, error, user, ownedSession, onJoinInvi
 
   return (
     <main className="lp">
-      <div className="lp-logo"><img src="/hero-logo.png" alt="" className="lp-mark" /></div>
+      <img src="/logo-mark.svg" alt="" className="lp-brandmark" />
+      <p className="lp-brandname">{APP_NAME}</p>
       <h1>Follow your tournament</h1>
       <form className="lp-card lp-join lp-form" onSubmit={handleSubmit}>
         <label htmlFor="join-code">Got an invite? Paste the link or code.</label>
