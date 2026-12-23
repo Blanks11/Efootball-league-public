@@ -1,0 +1,15 @@
+.tk-pop-back{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:24px;background:rgba(0,0,0,.6);animation:tk-fade .2s ease-out}
+.tk-pop{width:min(100%,340px);padding:28px 22px 20px;text-align:center;border-radius:22px;background:var(--p-panel,#2b2f37);color:var(--p-chalk,#fff);box-shadow:0 20px 50px rgba(0,0,0,.45);animation:tk-rise .35s cubic-bezier(.2,1.4,.4,1)}
+.tk-pop.is-bad{animation:tk-rise .35s cubic-bezier(.2,1.4,.4,1),tk-shake .4s .35s}
+.tk-pop svg{width:64px;height:64px;fill:none;stroke:#22a55b;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.tk-pop.is-bad svg{stroke:#d71f2d}
+.tk-pop circle,.tk-pop path{stroke-dasharray:1;animation:tk-draw .5s ease-out both}
+.tk-pop path{animation-delay:.35s}
+.tk-pop h3{margin:12px 0 6px;font-size:22px}
+.tk-pop p{margin:0 0 18px;line-height:1.5;overflow-wrap:anywhere}
+.tk-pop button{width:100%;padding:14px;border:0;border-radius:999px;background:#d71f2d;color:#fff;font-weight:700;font-size:16px}
+@keyframes tk-fade{from{opacity:0}}
+@keyframes tk-rise{from{opacity:0;transform:translateY(24px) scale(.9)}}
+@keyframes tk-draw{from{stroke-dashoffset:1;opacity:0}1%{opacity:1}to{stroke-dashoffset:0}}
+@keyframes tk-shake{25%{transform:translateX(-8px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+@media (prefers-reduced-motion:reduce){.tk-pop-back,.tk-pop,.tk-pop.is-bad,.tk-pop circle,.tk-pop path{animation:none}}

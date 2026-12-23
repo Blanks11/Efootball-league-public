@@ -1,0 +1,7 @@
+.fb-open{display:block;margin:16px auto;padding:12px 20px;border:2px solid #d71f2d;border-radius:999px;background:transparent;color:inherit;font-weight:700}
+.tk-pop.fb-form{animation:none}
+.fb-form textarea{width:100%;box-sizing:border-box;margin-bottom:12px;padding:12px;border-radius:14px;border:2px solid #8b93a2;background:#fff;color:#14161a;font:16px/1.4 system-ui,sans-serif}
+.tk-pop .fb-stars{display:flex;justify-content:center;margin:8px 0}
+.tk-pop .fb-stars button{width:44px;padding:0;background:none;color:#8b93a2;font-size:30px}
+.tk-pop .fb-stars button.is-on{color:#ffc93c}
+.tk-pop button.fb-cancel{margin-top:8px;background:transparent;color:inherit}

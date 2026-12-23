@@ -18,6 +18,7 @@ import { fetchSessions, createSessionRow, updateSessionStatus, deleteSessionRow 
 import { planKnockoutChange, applyKnockoutChange, resetWarning, knockoutRounds, tieWinner, goalsFor, ROUND_NAMES, CLEARED } from './koBracket.js'
 import AdminPopup from './AdminPopup.jsx'
 import GuidedTour from './components/GuidedTour.jsx'
+import Feedback from './components/Feedback.jsx'
 import { TOURS } from './components/tourSteps.js'
 import SessionAccessPanel from './components/SessionAccessPanel.jsx'
 import GroupDraw from './GroupDraw.jsx'
@@ -1704,14 +1705,14 @@ export default function Admin() {
             </div>
             <p className="muted">Let's set up your tournament. Each host account gets one, so pick a name and style below. You can add players next.</p>
             <div style={{ marginTop: 12 }}>
-              <input
+              <div data-tour="setup-name"><input
                 type="text"
                 className="admin-input"
                 placeholder="New tournament name (e.g. Winter Cup 2026)"
                 value={newTourneyName}
                 onChange={e => setNewTourneyName(e.target.value)}
-              />
-              <div style={{ marginTop: 10 }}>
+              /></div>
+              <div data-tour="setup-style" style={{ marginTop: 10 }}>
                 <label className="admin-label">Tournament Style</label>
                 <AdminPillSelect
                   value={newStyle}
@@ -1726,9 +1727,12 @@ export default function Admin() {
                     { value: "groups_classic", label: "Classic group draw + Knockout", badge: "GR" },
                   ]}
                 />
+                <p className="muted" style={{ marginTop: 6, fontSize: 13 }}>
+                  {{ league: 'Everyone plays everyone. Top of the table wins.', league_ko: 'A league table first, then the best go into a knockout bracket.', knockout: 'Lose and you are out.', groups_teams: 'Players are split into named teams, then the best go into a knockout.', groups_classic: 'Players are drawn into groups, then the best go into a knockout.' }[newStyle]}
+                </p>
               </div>
               {(newStyle === "league" || newStyle === "league_ko") && (
-                <div style={{ marginTop: 10 }}>
+                <div data-tour="setup-replays" style={{ marginTop: 10 }}>
                   <label className="admin-label">League Replays (1x, 2x, or 3x)</label>
                   <AdminPillSelect
                     value={modReplays}
@@ -1848,13 +1852,15 @@ export default function Admin() {
                 </div>
               )}
               <div className="admin-btn-row" style={{ marginTop: 12 }}>
-                <button type="button" className="admin-btn-primary" onClick={handleCreateTournamentSession}>
+                <div data-tour="setup-create"><button type="button" className="admin-btn-primary" onClick={handleCreateTournamentSession}>
                   Create My Tournament
-                </button>
+                </button></div>
               </div>
               {sessionMsg && <p className="warn" style={{ marginTop: 10 }}>{/(\.\.\.|…)$/.test(sessionMsg) && <Busy />}{sessionMsg}</p>}
             </div>
           </section>
+          {session?.user && <GuidedTour tourKey="setup" userId={session.user.id} tour={TOURS.setup} />}
+          <Feedback />
         </>
       )}
 
@@ -2572,6 +2578,8 @@ export default function Admin() {
           scope={panel ? ".efh-pop.is-open" : ""}
         />
       )}
+
+      {area === "sessions" && openedSessionId && <Feedback />}
 
       {area === "announcements" && (
         <section className="admin-card" style={{ borderRadius: 10 }}>

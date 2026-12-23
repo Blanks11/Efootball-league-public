@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../supabase';
+import Popup, { friendlyError } from './Popup';
 
 const box = { maxWidth: 360, margin: '48px auto', padding: 24, borderRadius: 12, background: '#111827', color: '#f9fafb', display: 'grid', gap: 12 };
 const field = { padding: 12, fontSize: 16, borderRadius: 8, border: '1px solid #374151', background: '#1f2937', color: '#fff' };
@@ -47,9 +48,9 @@ export default function ResetPassword() {
       {status === 'done' && <p>Your password has been changed.</p>}
       {status === 'ready' && (
         <form onSubmit={handleSubmit} style={{ display: 'grid', gap: 12 }}>
-          <input type="password" autoComplete="new-password" required minLength={6} placeholder="New password (min 6 chars)" value={password} onChange={(e) => setPassword(e.target.value)} style={field} />
-          <input type="password" autoComplete="new-password" required minLength={6} placeholder="Repeat new password" value={confirm} onChange={(e) => setConfirm(e.target.value)} style={field} />
-          {error && <p role="alert" style={{ color: '#f87171', margin: 0 }}>{error}</p>}
+          <input type="password" autoComplete="new-password" required minLength={8} placeholder="New password (8+ with A, a and 1)" value={password} onChange={(e) => setPassword(e.target.value)} style={field} />
+          <input type="password" autoComplete="new-password" required minLength={8} placeholder="Repeat new password" value={confirm} onChange={(e) => setConfirm(e.target.value)} style={field} />
+          <Popup type="error" message={friendlyError(error)} onClose={() => setError('')} />
           <button type="submit" disabled={busy} style={button}>{busy ? 'Saving...' : 'Save new password'}</button>
         </form>
       )}

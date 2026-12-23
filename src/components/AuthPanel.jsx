@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { signInHost, signUpHost, requestPasswordReset, signInWithGoogle } from '../lib/access';
 import TkLoader from './TkLoader';
+import Popup, { friendlyError } from './Popup';
 
 export default function AuthPanel({ onAuthChanged }) {
   const [authTab, setAuthTab] = useState('signin'); // 'signin' | 'signup' | 'forgot'
@@ -25,7 +26,7 @@ export default function AuthPanel({ onAuthChanged }) {
       if (authTab === 'signup') {
         const res = await signUpHost(email, password);
         if (!res?.session) {
-          setNotice(`Verification sent to ${email.trim()}. Confirm your inbox, then sign in below.`);
+          setNotice(`Verification sent to ${email.trim()}. Open the link to confirm, then sign in. Check spam too.`);
         }
       } else {
         await signInHost(email, password);
@@ -87,10 +88,10 @@ export default function AuthPanel({ onAuthChanged }) {
               <input
                 type="password"
                 required
-                minLength={6}
+                minLength={authTab === 'signup' ? 8 : undefined}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Password (6 characters or more)" aria-label="Password" autoComplete={authTab === 'signup' ? 'new-password' : 'current-password'}
+                placeholder={authTab === 'signup' ? 'Password (8+ with A, a and 1)' : 'Password'} aria-label="Password" autoComplete={authTab === 'signup' ? 'new-password' : 'current-password'}
                 className="lp-input"
               />
             )}
@@ -115,8 +116,11 @@ export default function AuthPanel({ onAuthChanged }) {
               </button>
             )}
           </form>
-      {error && <p className="lp-error" role="alert">{error}</p>}
-      {notice && <p className="lp-notice" role="status">{notice}</p>}
+      <Popup
+        type={error ? 'error' : 'success'}
+        message={friendlyError(error) || notice}
+        onClose={() => { setError(''); setNotice(''); }}
+      />
     </div>
   );
 }
