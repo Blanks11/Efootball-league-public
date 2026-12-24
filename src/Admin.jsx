@@ -1658,7 +1658,7 @@ export default function Admin() {
           <h2>Admin Workspace</h2>
           {hasTournament && (
             <span className="admin-side-tag" style={{ borderRadius: 6 }}>
-              {activeSessionObj?.name} · {formatLabel(activeSessionFormat)}
+              {activeSessionObj?.name} · {formatLabel(activeSessionFormat, activeSessionHasKo)}
             </span>
           )}
         </div>
@@ -1882,8 +1882,8 @@ export default function Admin() {
                   : sFmt === "knockout"
                   ? `Knockout bracket session (${s.koSize || 16} entrants) · Status: ${s.status || "Active"}`
                   : (s.hasKnockout
-                    ? `League + Knockout session (${s.replays || 1}x replays, top ${s.koSize} qualify) · Status: ${s.status || "Active"}`
-                    : `League session (${s.replays || 1}x replays) · Status: ${s.status || "Active"}`));
+                    ? `League + Knockout session (${["play once", "play twice", "play 3 times"][(s.replays || 1) - 1]}, top ${s.koSize} qualify) · Status: ${s.status || "Active"}`
+                    : `League session (${["play once", "play twice", "play 3 times"][(s.replays || 1) - 1]}) · Status: ${s.status || "Active"}`));
                 return (
                   <div
                     key={s.id}
@@ -1963,7 +1963,9 @@ export default function Admin() {
               <h2>Next steps</h2>
               <ol className="muted" style={{ paddingLeft: 20, lineHeight: 1.7 }}>
                 <li>Add your players.</li>
-                <li>Set a viewer passcode. New tournaments are private, so visitors can't get in without one.</li>
+                <li>{activeSessionObj?.is_private
+                  ? "Set a viewer passcode. Your tournament is private, so visitors can't get in without one."
+                  : "Your tournament is public, so anyone with the link can view it."}</li>
                 <li>Share your invite link.</li>
               </ol>
             </section>
@@ -1972,7 +1974,7 @@ export default function Admin() {
             <div className="admin-card-head">
               <h2>{activeSessionObj?.name || "Session Workspace"}</h2>
               <span className="admin-side-tag" style={{ borderRadius: 6 }}>
-                {formatLabel(activeSessionFormat)}
+                {formatLabel(activeSessionFormat, activeSessionHasKo)}
               </span>
             </div>
             <p className="muted">

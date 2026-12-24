@@ -254,7 +254,7 @@ html #root#root#root .lp-mark{width:100%!important;height:100%!important;object-
 
 /* Notice banner: red and charcoal instead of the old navy and yellow. */
 html #root#root#root .efh-ann .efh-ann-head{background:#d71f2d!important;color:#fff!important}
-html #root#root#root .efh-ann .efh-ann-head .admin-announcement-badge{background:none!important;border:0!important;color:#fff!important}
+html #root#root#root .efh-ann .efh-ann-head .efh-ann-title{display:flex;align-items:center;gap:8px;background:none!important;border:0!important;box-shadow:none!important;color:#fff!important;font-weight:800;font-size:14px}
 
 /* Dropdown menus: flat rows with a simple highlight */
 html #root#root#root .admin-shell .fx-menu button.fx-option{border:0!important;border-radius:8px!important;box-shadow:none!important;background:transparent!important;clip-path:none!important}

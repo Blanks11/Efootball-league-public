@@ -83,7 +83,7 @@ export default function SessionAccessPanel({ session, onUpdated }) {
       <form data-tour="passcode" onSubmit={handleSavePasscode} style={{ marginTop: 10, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <input
           type="password"
-          placeholder="New viewer passcode"
+          placeholder="New passcode"
           value={passcode}
           onChange={(e) => setPasscode(e.target.value)}
         />

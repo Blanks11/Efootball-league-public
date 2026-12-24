@@ -18,10 +18,11 @@ export function isGroupFormat(input) {
 }
 
 // Short label for badges and menus.
-export function formatLabel(input) {
+export function formatLabel(input, hasKnockout) {
   const f = normalizeFormat(input)
   if (f === "groups_teams") return "TEAM GROUPS"
   if (f === "groups_classic") return "GROUPS"
+  if (f === "league" && hasKnockout) return "LEAGUE + KO"
   return f.toUpperCase()
 }
 

@@ -1065,6 +1065,7 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
   const knockoutMatches = scopedMatches.filter((m) => m.stage && m.stage !== 'league')
 
   const totalTeams = standings.length
+  const hasResults = scopedMatches.some((m) => m.status === 'played')
   const showQual = session.hasKnockout && session.format !== 'knockout'
   const qualCutoff = Math.min(session.hasKnockout ? session.koSize : QUALIFY_SPOTS, Math.max(1, totalTeams))
   const relStart = Infinity // no relegation in this tournament
@@ -1075,6 +1076,7 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
 
   function renderStandingsTable(limitRows = null) {
     const rows = limitRows ? standings.slice(0, limitRows) : standings
+    if (rows.length === 0) return <p className="muted">No players yet.</p>
     return (
       <>
         <div className="zone-bar">
@@ -1256,7 +1258,7 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
                         }}
                       >
                         <span>{sess.name}</span>
-                        <span style={{ fontSize: 11, opacity: 0.75 }}>{formatLabel(fmt)} · {st}</span>
+                        <span style={{ fontSize: 11, opacity: 0.75 }}>{formatLabel(fmt, sess.hasKnockout)} · {st}</span>
                       </button>
                     );
                   })}
@@ -1446,7 +1448,7 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
                     {visibleAnns.map((ann) => (
                       <section key={ann.id} className="ct-spotlight efh-ann" role="status" aria-live="polite">
                         <div className="efh-ann-head">
-                          <span className="admin-announcement-badge" data-announcement-scope="session">
+                          <span className="efh-ann-title">
                             <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M3 10v4h4l9 5V5l-9 5H3zm15-1v6a3.5 3.5 0 0 0 0-6zM6 15l1.5 6H11l-1.5-6z" /></svg>
                             {`${activePublicSession.name} Notice`}
                           </span>
@@ -1499,7 +1501,7 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
                   </div>
 
                   {activeDayCarouselMatches.length === 0 ? (
-                    <p className="muted">All scheduled fixtures have been played.</p>
+                    <p className="muted">{scopedMatches.length === 0 ? "No fixtures yet." : "All scheduled fixtures have been played."}</p>
                   ) : (
                     <div className="fixtures-marquee-viewport">
                       <div
@@ -1567,7 +1569,7 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
                     <div className="card-header">
                       <h2>Tournament Standings</h2>
                       <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                        <button
+                        {standings.length > 0 && (<button
                           type="button"
                           className="link-btn"
                           onClick={() =>
@@ -1584,7 +1586,7 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
                           }
                         >
                           Download PNG
-                        </button>
+                        </button>)}
                         <button type="button" className="link-btn" onClick={() => setTab('standings')}>
                           View Full Table →
                         </button>
@@ -1669,7 +1671,7 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
                         </button>
                       </div>
                       {upcomingMatches.length === 0 ? (
-                        <p className="muted">No scheduled fixtures left.</p>
+                        <p className="muted">{scopedMatches.length === 0 ? "No fixtures yet." : "No scheduled fixtures left."}</p>
                       ) : (
                         upcomingMatches.slice(0, 3).map((m) => (
                           <div className="match-item" key={m.id}>
@@ -1712,7 +1714,7 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
               <section className="section-card">
                 <div className="card-header">
                   <h2>Full League Standings</h2>
-                  <button
+                  {standings.length > 0 && (<button
                     type="button"
                     className="link-btn"
                     onClick={() =>
@@ -1729,7 +1731,7 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
                     }
                   >
                     Download PNG
-                  </button>
+                  </button>)}
                 </div>
                 {renderStandingsTable(null)}
               </section>
@@ -1762,7 +1764,7 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
                                 {items.length > 0 ? `${activeIdx + 1} / ${items.length} stats` : ""}
                               </span>
                             </div>
-                            <button
+                            {hasResults && (<button
                               type="button"
                               className="link-btn"
                               onClick={() =>
@@ -1780,7 +1782,7 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
                               }
                             >
                               Download PNG
-                            </button>
+                            </button>)}
                           </div>
 
                           {currentItem && (
@@ -1872,7 +1874,7 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
                 <section className="section-card">
                   <div className="card-header">
                     <h2>Full Match Stats Breakdown</h2>
-                    <button
+                    {hasResults && (<button
                       type="button"
                       className="link-btn"
                       onClick={() =>
@@ -1902,7 +1904,7 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
                       }
                     >
                       Download PNG
-                    </button>
+                    </button>)}
                   </div>
                   <div className="table-wrap">
                     <table className="data-table">
@@ -1970,7 +1972,7 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
               <section className="section-card">
                 <div className="card-header">
                       <h2>Player Ratings</h2>
-                      <button type="button" className="link-btn" onClick={() => downloadStatPng({
+                      {filteredRatings.length > 0 && (<button type="button" className="link-btn" onClick={() => downloadStatPng({
                         filename: "player-ratings.png",
                         title: "Player Ratings",
                         subtitle: teamFilter === "ALL" ? "All Teams" : teamFilter,
@@ -1979,7 +1981,7 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
                           crest: resolveCrestForEntity({ name: item.player_name, teamName: item.team_name, playersList: players }),
                           cells: [idx + 1, item.player_name, item.team_name, item.appearances ?? item.apps ?? 0, item.avgRating.toFixed(2), `${item.minRating} – ${item.maxRating}`],
                         }))
-                      })}>Download PNG</button>
+                      })}>Download PNG</button>)}
                     </div>
                 <div className="nav-pills" style={{ marginBottom: 12 }}>
                   {ratingTeams.map((t) => (
@@ -2057,6 +2059,7 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
                     </div>
                   )}
 
+                  {matchdayGroups.length > 0 && (<>
                   <div className="card-header" style={{ marginTop: 6 }}>
                     <div>
                       <h3 style={{ margin: 0 }}>
@@ -2163,6 +2166,7 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
                       )
                     })
                   )}
+                  </>)}
                 </section>
               </>
             )}
@@ -2188,7 +2192,7 @@ export default function VisitorHome({ session, sessions, viewerPasscode = "", on
 
                 <section className="section-card">
                   <div className="card-header"><h2>Upcoming Fixtures ({upcomingMatches.length})</h2></div>
-                  {upcomingMatches.length === 0 && <p className="muted">No scheduled fixtures left.</p>}
+                  {upcomingMatches.length === 0 && <p className="muted">{scopedMatches.length === 0 ? "No fixtures yet." : "No scheduled fixtures left."}</p>}
                   {upcomingMatches.map((m) => (
                     <div className="match-item" key={m.id}>
                       <span>
