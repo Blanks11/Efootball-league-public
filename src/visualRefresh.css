@@ -282,3 +282,12 @@ html[data-theme="light"] #root .lp .lp-brandname{background-image:linear-gradien
 .lp-floats svg:nth-child(6){bottom:2%;left:5%;animation-delay:-7s}
 @keyframes lp-float{from{transform:translateY(-10px) rotate(-8deg)}to{transform:translateY(12px) rotate(9deg)}}
 @media (prefers-reduced-motion:reduce){.lp-floats{display:none}}
+
+/* Soft gradients: an overlay on the existing colours, so both themes keep their palette.
+   To undo, delete from this comment to the end of the file. */
+html #root#root#root#root :is(.ct-cta-btn,.ct-session-pill,.live-tag,.nav-pill.active,.category-nav-btn.active,.lp-primary,.lp-bar button.is-on,.admin-tab.is-active,.admin-shell .admin-btn-primary),
+html #root#root#root#root .admin-shell .admin-card button:not(.alt):not(.admin-btn-danger):not(.admin-btn-ghost):not(.fx-trigger):not(.fx-option):not([role="option"]):not([aria-haspopup]):not(.admin-tab):not(.admin-session-open):not(.admin-session-row){
+  background-image:linear-gradient(180deg,rgba(255,255,255,.10),rgba(0,0,0,.22))!important;background-origin:border-box!important}
+html #root#root#root#root :is(.card-header,.ct-topbar,.lp-bar,.efh-bottom-nav){
+  background-image:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,0) 70%)!important}
+html #root#root#root#root .efh-ann .efh-ann-head{background-image:linear-gradient(135deg,rgba(255,255,255,.08),rgba(0,0,0,.2))!important}
